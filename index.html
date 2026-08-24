@@ -167,6 +167,35 @@ input,select{font-family:inherit}
 .slot .t{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:7px;letter-spacing:.03em;text-transform:uppercase}
 .slot .t .dot{width:7px;height:7px;border-radius:50%}
 .slot p{margin:0;font-size:13.5px;line-height:1.55}
+.slot-txt{color:var(--muted)}
+/* place card in slot */
+.pl+.pl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.pl-kind{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft);padding:2px 7px;border-radius:999px}
+.pl-map{font-size:11px;font-weight:700;color:var(--brand);text-decoration:none;white-space:nowrap;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));padding:2px 8px;border-radius:999px;transition:.15s}
+.pl-map:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pl-map.sm{display:inline-block;margin-top:5px}
+.pl-n{font-size:14.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.pl-a{font-size:11.5px;color:var(--faint);margin-top:2px}
+.pl-w{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+/* verify note */
+.verify{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border:1px solid color-mix(in srgb,var(--teal) 25%,transparent);
+  border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:12.5px;color:var(--ink);line-height:1.5}
+.verify svg{width:17px;height:17px;flex:none;color:var(--teal);margin-top:1px}
+/* stay card */
+.stay-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;margin-bottom:20px}
+.stay-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:12px}
+.stay-h span:first-child{font-size:14px;font-weight:800}
+.stay-sub{font-size:11.5px;color:var(--faint)}
+.stay-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.stay-list{grid-template-columns:1fr}}
+.stay-item{display:block;position:relative;border:1px solid var(--line);border-radius:11px;padding:13px 13px 34px;
+  text-decoration:none;color:var(--ink);background:var(--surface-2);transition:.15s}
+.stay-item:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+.stay-n{font-size:13.5px;font-weight:800;line-height:1.3}
+.stay-a{font-size:11px;color:var(--faint);margin-top:3px}
+.stay-w{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.stay-map{position:absolute;left:13px;bottom:11px;font-size:11px;font-weight:700;color:var(--brand)}
 
 /* packing */
 .pack-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
@@ -435,38 +464,113 @@ $$("#purpose .chip").forEach(c=>c.addEventListener("click",()=>{
 function updNights(){ $("#nights").textContent = S.days>=1 ? (S.days-1)+"박 "+S.days+"일" : ""; }
 updNights();
 
-/* ============ ITINERARY ENGINE (rule-based) ============ */
-const PLAN_TPL = {
-  휴양:{ am:["느긋한 조식 후 숙소 주변 산책","호텔 조식 & 수영장에서 휴식","늦잠 후 브런치 카페 탐방"],
-        pm:["{d} 대표 해변에서 물놀이·일광욕","스파·마사지로 재충전","오션뷰 카페에서 여유로운 오후"],
-        pm2:["선셋 명소에서 노을 감상","리조트 라운지에서 휴식"],
-        pm3:["해변 근처 로컬 레스토랑에서 저녁","숙소에서 룸서비스와 휴식"]},
-  관광:{ am:["{d} 랜드마크·대표 명소 방문","오전 일찍 인기 스팟 선점(한산할 때)","역사 지구·구시가지 도보 투어"],
-        pm:["박물관·미술관 관람","전망대에서 도시 조망","현지 시장·쇼핑 거리 구경"],
-        pm3:["{d} 야경 명소에서 마무리","루프탑 바에서 도시 야경"]},
-  액티비티:{ am:["{d} 하이킹·트레킹 코스 도전","오전 서핑/스노클링 강습","자전거로 해안도로 라이딩"],
-        pm:["짚라인·카약 등 체험 액티비티","실내 클라이밍/서바이벌 체험","현지 원데이 클래스 참여"],
-        pm3:["온천·사우나로 근육 회복","활동 후 든든한 저녁과 휴식"]},
-  미식:{ am:["현지 재래시장에서 아침거리 투어","유명 베이커리·브런치 맛집","커피 로스터리 카페 홉핑"],
-        pm:["{d} 대표 향토 음식 맛집 투어","로컬 미쉐린/노포 점심","길거리 음식·디저트 탐방"],
-        pm3:["파인다이닝 or 인기 저녁 맛집","야시장에서 다양한 먹거리"]},
+/* ============ REAL PLACE DATABASE (여행 블로그·공식 관광정보 기반, 구글지도 링크 연동) ============ */
+/* 각 도시: alias(매칭), q(지도 검색어), stay/sights/museum/cafe/food/night/active */
+const PLACES = {
+  "제주": { alias:["제주","jeju"], q:"제주",
+    stay:[{n:"그랜드 하얏트 제주",a:"제주시 노형동",w:"38층 오션·시티뷰 고층 호텔"},{n:"롯데호텔 제주",a:"서귀포 중문",w:"중문관광단지 리조트·정원"},{n:"제주신화월드",a:"서귀포 안덕",w:"테마파크·워터파크 복합리조트"}],
+    sights:[{n:"성산일출봉",a:"서귀포 성산",w:"유네스코 세계자연유산·일출 명소"},{n:"섭지코지",a:"서귀포 성산",w:"바다·등대 해안 산책로"},{n:"협재해수욕장",a:"제주시 한림",w:"에메랄드빛 백사장·비양도 뷰"},{n:"월정리 해변",a:"제주시 구좌",w:"카페거리·감성 해변"},{n:"우도",a:"제주시 우도면",w:"섬 속의 섬·스쿠터 투어"},{n:"카멜리아힐",a:"서귀포 안덕",w:"동백·수국 대형 수목원"}],
+    museum:[{n:"아르떼뮤지엄 제주",a:"제주시 애월",w:"몰입형 미디어아트 전시"},{n:"오설록 티뮤지엄",a:"서귀포 안덕",w:"녹차밭·차 문화 박물관"},{n:"본태박물관",a:"서귀포 안덕",w:"안도 타다오 건축·공예 전시"}],
+    cafe:[{n:"카페 노티드 제주",a:"제주시 애월",w:"오션뷰 감성 디저트 카페"},{n:"몽상 드 애월",a:"제주시 애월",w:"애월 해안 절벽 뷰 카페"},{n:"델문도",a:"제주시 구좌",w:"월정리 바다 앞 로스터리"}],
+    food:[{n:"자매국수",a:"제주시 일도이동",w:"제주 고기국수 대표 노포"},{n:"우진해장국",a:"제주시 삼도이동",w:"고사리 육개장 원조 맛집"},{n:"돈사돈",a:"제주시 노형동",w:"제주 흑돼지 구이 명가"}],
+    night:[{n:"이호테우 말등대",a:"제주시 이호동",w:"목마 등대·노을·야경 스팟"},{n:"새연교",a:"서귀포 서홍동",w:"보행교 야간 조명·서귀포항 뷰"},{n:"제주 동문시장 야시장",a:"제주시 일도일동",w:"먹거리·야시장 분위기"}],
+    active:[{n:"아쿠아플라넷 제주",a:"서귀포 성산",w:"국내 최대급 아쿠아리움"},{n:"한라산 영실코스",a:"서귀포 영실",w:"완만한 대표 등반 코스"},{n:"쇠소깍 카약",a:"서귀포 하효동",w:"용암 협곡 투명카약 체험"}] },
+
+  "서울": { alias:["서울","seoul"], q:"서울",
+    stay:[{n:"롯데호텔 서울",a:"중구 을지로/명동",w:"명동·궁궐 도보권 시티호텔"},{n:"조선 팰리스",a:"강남구 대치동",w:"강남 럭셔리 5성 호텔"},{n:"라이즈 오토그래프",a:"마포구 홍대",w:"홍대 감성·디자인 호텔"}],
+    sights:[{n:"경복궁",a:"종로구 세종로",w:"조선 정궁·수문장 교대식"},{n:"북촌한옥마을",a:"종로구 계동",w:"한옥 골목·전통 뷰"},{n:"창덕궁 후원",a:"종로구 와룡동",w:"세계유산·비원 정원(예약)"},{n:"익선동 한옥거리",a:"종로구 익선동",w:"한옥 개조 카페·맛집 골목"},{n:"광장시장",a:"종로구 예지동",w:"빈대떡·마약김밥 먹거리"}],
+    museum:[{n:"국립중앙박물관",a:"용산구 용산동",w:"국내 최대 국립 박물관(무료)"},{n:"국립현대미술관 서울(MMCA)",a:"종로구 소격동",w:"현대미술 대표 전시관"},{n:"리움미술관",a:"용산구 한남동",w:"삼성 고미술·현대미술"}],
+    cafe:[{n:"어니언 성수",a:"성동구 성수동",w:"공장 개조 베이커리 카페"},{n:"대림창고",a:"성동구 성수동",w:"성수 복합문화 카페"},{n:"카페 어니언 안국",a:"종로구 안국동",w:"한옥 위 감성 카페"}],
+    food:[{n:"토속촌 삼계탕",a:"종로구 체부동",w:"경복궁 앞 삼계탕 명가"},{n:"을지로 노가리골목",a:"중구 을지로3가",w:"노포 호프·안주 거리"},{n:"광장시장 먹자골목",a:"종로구 예지동",w:"전·순대·회 로컬 미식"}],
+    night:[{n:"남산서울타워",a:"용산구 용산동",w:"서울 대표 야경 전망대"},{n:"북악스카이웨이 팔각정",a:"종로구 부암동",w:"도심·한강 드라이브 야경"},{n:"서울스카이(롯데월드타워)",a:"송파구 신천동",w:"국내 최고층 전망대"},{n:"반포대교 달빛무지개분수",a:"서초구 반포동",w:"한강 분수쇼 야경"}],
+    active:[{n:"여의도 한강공원",a:"영등포구 여의도동",w:"자전거·피크닉·유람선"},{n:"롯데월드 어드벤처",a:"송파구 잠실동",w:"실내외 테마파크"},{n:"서울숲",a:"성동구 성수동",w:"도심 대형 공원·산책"}] },
+
+  "부산": { alias:["부산","busan","해운대","광안리"], q:"부산",
+    stay:[{n:"파라다이스 호텔 부산",a:"해운대구 중동",w:"해운대 해변 앞 5성 호텔"},{n:"시그니엘 부산",a:"해운대구 우동",w:"엘시티 초고층 오션뷰"},{n:"광안리 호텔가",a:"수영구 광안동",w:"광안대교 야경 접근성"}],
+    sights:[{n:"해운대 해수욕장",a:"해운대구 우동",w:"부산 대표 해변"},{n:"감천문화마을",a:"사하구 감천동",w:"산비탈 컬러풀 벽화마을"},{n:"흰여울문화마을",a:"영도구 영선동",w:"영도 절벽 바다뷰 골목"},{n:"해동용궁사",a:"기장군 기장읍",w:"바다 위 사찰·일출 명소"},{n:"광안리 해수욕장",a:"수영구 광안동",w:"광안대교 뷰·카페거리"}],
+    museum:[{n:"부산현대미술관",a:"사하구 낙동남로",w:"을숙도 현대미술관(무료)"},{n:"국립해양박물관",a:"영도구 동삼동",w:"해양 특화 국립 박물관"},{n:"영화의전당",a:"해운대구 우동",w:"BIFF·건축 랜드마크"}],
+    cafe:[{n:"웨이브온 카페",a:"기장군 장안읍",w:"오션뷰 대형 건축 카페"},{n:"후즈후무무 베이커리",a:"해운대구 달맞이길",w:"동굴 콘셉트 베이커리 카페"},{n:"랑데자뷰 해운대",a:"해운대구 중동",w:"오랜 오션뷰 카페"}],
+    food:[{n:"해운대 기와집 대구탕",a:"해운대구 우동",w:"시원한 대구탕 단일 메뉴 명가"},{n:"서면 돼지국밥거리",a:"부산진구 부전동",w:"부산 소울푸드 돼지국밥"},{n:"자갈치시장",a:"중구 남포동",w:"활어회·회센터"}],
+    night:[{n:"광안대교·광안리 밤바다",a:"수영구 광안동",w:"부산 대표 야경·드론쇼"},{n:"더베이101",a:"해운대구 우동",w:"마린시티 빌딩 야경 반영"},{n:"황령산 봉수대전망대",a:"남구 대연동",w:"부산 전경 야경 전망"}],
+    active:[{n:"해운대 블루라인파크 스카이캡슐",a:"해운대구 중동",w:"해안 캡슐열차·해변열차"},{n:"송도 해상케이블카",a:"서구 암남동",w:"바다 위 케이블카"},{n:"이기대 해안산책로",a:"남구 용호동",w:"기암·바다 트레킹"}] },
+
+  "도쿄": { alias:["도쿄","동경","tokyo","신주쿠","시부야"], q:"도쿄",
+    stay:[{n:"신주쿠",a:"JR 신주쿠역 일대",w:"교통 허브·쇼핑·맛집 밀집"},{n:"시부야",a:"시부야역 일대",w:"스크램블·쇼핑·야경 접근성"},{n:"긴자",a:"긴자역 일대",w:"고급·조용·도쿄역 인접"}],
+    sights:[{n:"센소지",a:"아사쿠사",w:"도쿄 最古 사찰·나카미세 거리"},{n:"시부야 스크램블 교차로",a:"시부야",w:"세계적 교차로·쇼핑 중심"},{n:"메이지 신궁",a:"하라주쿠",w:"도심 속 숲 신사"},{n:"신주쿠 교엔",a:"신주쿠",w:"일·프·영식 대형 정원"},{n:"하라주쿠 다케시타 거리",a:"하라주쿠",w:"패션·먹거리 스트리트"}],
+    museum:[{n:"도쿄국립박물관",a:"우에노 공원",w:"일본 최대 국립 박물관"},{n:"팀랩 플래닛 도쿄",a:"도요스",w:"몰입형 디지털아트(예약)"},{n:"모리미술관",a:"롯폰기힐즈",w:"현대미술+전망대 결합"}],
+    cafe:[{n:"블루보틀 기요스미시라카와",a:"고토구 기요스미",w:"블루보틀 일본 1호 로스터리"},{n:"스타벅스 리저브 로스터리 도쿄",a:"메구로구 나카메구로",w:"강변 대형 리저브 매장"},{n:"아오야마 플라워마켓 티하우스",a:"미나토구 미나미아오야마",w:"꽃에 둘러싸인 티카페"}],
+    food:[{n:"이치란 라멘 시부야",a:"시부야",w:"돈코츠 라멘 대표 체인"},{n:"츠키지 장외시장",a:"츠키지",w:"신선 초밥·해산물 미식"},{n:"오모이데요코초",a:"신주쿠 니시구치",w:"레트로 이자카야 골목"}],
+    night:[{n:"도쿄도청 전망대",a:"신주쿠",w:"무료 202m 파노라마 전망"},{n:"시부야 스카이",a:"시부야",w:"옥상 개방형 360° 전망대"},{n:"도쿄타워",a:"미나토구 시바",w:"도쿄 상징 야경 타워"},{n:"롯폰기힐즈 스카이덱",a:"롯폰기",w:"도쿄타워 조망 야경"}],
+    active:[{n:"도쿄 디즈니씨",a:"우라야스",w:"세계 유일 해양 테마 디즈니"},{n:"오다이바",a:"미나토구 다이바",w:"해변·쇼핑·야경 복합"},{n:"우에노 공원",a:"우에노",w:"박물관·동물원·산책"}] },
+
+  "오사카": { alias:["오사카","osaka","난바","도톤보리","우메다"], q:"오사카",
+    stay:[{n:"우메다(키타)",a:"오사카역 일대",w:"교통·쇼핑 중심·신칸센 접근"},{n:"난바·도톤보리(미나미)",a:"난바역 일대",w:"먹거리·나이트라이프 중심"},{n:"신사이바시",a:"신사이바시역",w:"쇼핑거리·중심 입지"}],
+    sights:[{n:"오사카성",a:"주오구 오사카조",w:"천수각·공원 대표 명소"},{n:"도톤보리",a:"주오구 도톤보리",w:"글리코 사인·먹거리 거리"},{n:"신세카이·츠텐카쿠",a:"나니와구",w:"레트로 거리·쿠시카츠"},{n:"시텐노지",a:"덴노지구",w:"일본 最古 관영 사찰"}],
+    museum:[{n:"오사카 역사박물관",a:"주오구 오테마에",w:"오사카성 옆 역사 전시"},{n:"국립국제미술관",a:"기타구 나카노시마",w:"지하 현대미술관"},{n:"오사카시립과학관",a:"기타구 나카노시마",w:"체험형 과학·플라네타륨"}],
+    cafe:[{n:"나카자키초 카페거리",a:"기타구 나카자키초",w:"레트로 골목 감성 카페"},{n:"쿠로몬 시장",a:"주오구 니혼바시",w:"오사카의 부엌·먹거리 시장"},{n:"호젠지 요코초",a:"주오구 난바",w:"돌길 노포 골목"}],
+    food:[{n:"도톤보리 오코노미야키·타코야키",a:"주오구 도톤보리",w:"오사카 소울푸드 거리"},{n:"신세카이 쿠시카츠",a:"나니와구",w:"튀김 꼬치 원조 골목"},{n:"우메다 야키니쿠",a:"기타구 우메다",w:"고급~노포 야키니쿠"}],
+    night:[{n:"우메다 스카이빌딩 공중정원",a:"기타구 오요도나카",w:"공중 전망대 야경"},{n:"츠텐카쿠",a:"나니와구 에비스",w:"레트로 타워 야경"},{n:"도톤보리 리버크루즈",a:"주오구 도톤보리",w:"네온 강변 야간 크루즈"}],
+    active:[{n:"유니버설 스튜디오 재팬(USJ)",a:"고노하나구",w:"닌텐도월드·해리포터"},{n:"가이유칸(해유관)",a:"미나토구",w:"세계 최대급 아쿠아리움"},{n:"난바 파크스",a:"주오구 난바",w:"옥상 정원 쇼핑몰"}] },
+
+  "파리": { alias:["파리","paris"], q:"파리 프랑스",
+    stay:[{n:"1구 루브르 지역",a:"1er, 루브르 인근",w:"중심·도보 관광 최적"},{n:"마레 지구",a:"3~4구",w:"부티크·카페 감성 골목"},{n:"생제르맹데프레",a:"6구",w:"카페·서점 고전 파리"}],
+    sights:[{n:"에펠탑",a:"7구 샹드마르스",w:"파리 상징·전망대"},{n:"개선문(에투알)",a:"8구 샹젤리제",w:"옥상 방사형 거리 조망"},{n:"노트르담 대성당",a:"4구 시테섬",w:"고딕 대성당(외관 관람)"},{n:"몽마르뜨 사크레쾨르",a:"18구",w:"언덕 성당·파리 전경"},{n:"샹젤리제 거리",a:"8구",w:"개선문~콩코르드 쇼핑가"}],
+    museum:[{n:"루브르 박물관",a:"1구",w:"모나리자·세계 최대 미술관"},{n:"오르세 미술관",a:"7구",w:"인상파 컬렉션 명소"},{n:"오랑주리 미술관",a:"1구 튈르리",w:"모네 수련 파노라마"},{n:"퐁피두 센터",a:"4구",w:"현대미술+옥상 전망"}],
+    cafe:[{n:"라뒤레 샹젤리제",a:"8구",w:"마카롱 원조 살롱 드 테"},{n:"카페 드 플로르",a:"6구 생제르맹",w:"문인들의 고전 카페"},{n:"라 레시클리(La Recyclerie)",a:"18구",w:"옛 기차역 개조 브런치"}],
+    food:[{n:"부이용 샤르티에",a:"9구 몽마르뜨",w:"100년 전통 가성비 브라스리"},{n:"르 콩투아르 뒤 를레",a:"6구 생제르맹",w:"인기 프렌치 비스트로"},{n:"앙젤리나",a:"1구 리볼리",w:"몽블랑·핫초콜릿 명가"}],
+    night:[{n:"트로카데로 광장",a:"16구",w:"에펠탑 야간 조명 뷰포인트"},{n:"몽파르나스 타워 전망대",a:"15구",w:"에펠탑 포함 파리 야경"},{n:"센강 야경 크루즈",a:"바토무슈 선착장",w:"강에서 보는 야경 유람"}],
+    active:[{n:"센강 유람선(바토무슈)",a:"8구 알마교",w:"주요 명소 강변 투어"},{n:"베르사유 궁전",a:"파리 근교",w:"궁전·정원 근교 나들이"},{n:"디즈니랜드 파리",a:"파리 근교 마른라발레",w:"유럽 최대 디즈니"}] },
 };
-function pick(arr,i){ return arr[i%arr.length]; }
-function fillDest(t){ return t.replace(/\{d\}/g, S.dest||"여행지"); }
+const CAT_LABEL = {sights:"명소",museum:"박물관·문화",cafe:"카페",food:"맛집",night:"야경",active:"액티비티"};
+
+function mapUrl(name,q){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" "+q); }
+function resolveDest(){
+  const raw=(S.dest||"").toLowerCase().replace(/\s/g,"");
+  for(const key in PLACES){ if(PLACES[key].alias.some(a=>raw.includes(a))) return key; }
+  return null;
+}
 function buildPlan(){
-  const days=[]; const purposes=S.purpose.length?S.purpose:["관광"];
+  const key=resolveDest();
+  const city=key?PLACES[key]:null;
+  const q=city?city.q:(S.dest||"여행지");
+  const purposes=S.purpose.length?S.purpose:["관광"];
+  const themeCat={휴양:["cafe","sights"],관광:["sights","museum"],액티비티:["active","sights"],미식:["cafe","food"]};
+  const idx={sights:0,museum:0,cafe:0,food:0,night:0,active:0};
+  const pop=(cat)=>{ const list=city&&city[cat]||[]; if(!list.length) return null; const p=list[idx[cat]++ % list.length]; return {...p,map:mapUrl(p.n,q)}; };
+  const popFb=(cat)=> pop(cat)||pop("sights")||pop("food");
+  const slotP=(cat)=>{ const p=popFb(cat); return p?{kind:CAT_LABEL[cat],place:p}:{text:CAT_LABEL[cat]+" 탐방"}; };
+  const themeKw={휴양:"해변",관광:"명소",액티비티:"액티비티",미식:"맛집"};
+  const themeTxt={휴양:{am:"조식 후 해변·리조트에서 휴식",pm:"대표 해변에서 물놀이·일광욕"},관광:{am:"대표 명소·랜드마크 방문",pm:"박물관·미술관 또는 전망대"},액티비티:{am:"하이킹·수상 액티비티 체험",pm:"체험형 액티비티·투어"},미식:{am:"현지 시장·브런치 카페",pm:"향토 음식 맛집 투어"}};
+  const searchSlot=(txt,kw)=>({text:txt,search:mapUrl(kw,q)});
+
+  const stays = city?(city.stay||[]).slice(0,3).map(p=>({...p,map:mapUrl(p.n,q)})):[];
+  const days=[];
   for(let i=0;i<S.days;i++){
-    let theme;
-    if(i===0) theme="관광"; // 도착일 가볍게
-    else theme = purposes[(i-1)%purposes.length];
-    const tpl = PLAN_TPL[theme]||PLAN_TPL["관광"];
-    let am,pm,ev;
-    if(i===0){ am="공항/역 도착 · 숙소 체크인 & 짐 정리"; pm=fillDest(pick((PLAN_TPL["관광"].pm),0)); ev=fillDest(pick(PLAN_TPL["미식"].pm3,0)); }
-    else if(i===S.days-1){ am=fillDest(pick(tpl.am,i)); pm="기념품 쇼핑 & 짐 정리"; ev="공항/역 이동 · 귀가"; }
-    else{ am=fillDest(pick(tpl.am,i)); pm=fillDest(pick(tpl.pm,i)); ev=fillDest(pick(tpl.pm3||tpl.pm2||["현지 맛집에서 저녁"],i)); }
-    days.push({theme,am,pm,ev});
+    const arrival=i===0, departure=(i===S.days-1)&&S.days>1;
+    const theme=arrival?"관광":purposes[(i-1)%purposes.length];
+    let am,pm,ev,ev2=null,label;
+    if(arrival){
+      label="도착 · 여행 시작";
+      am={text:"공항/역 도착 · 숙소 체크인 & 짐 정리"};
+      pm=city?slotP("sights"):searchSlot("숙소 주변 대표 명소 둘러보기","명소");
+      ev=city?slotP("food"):searchSlot("현지 인기 맛집에서 저녁","맛집");
+    } else if(departure){
+      label="마무리 · 귀가";
+      am=city?slotP("cafe"):searchSlot("여유로운 브런치·카페","카페");
+      pm={text:"기념품 쇼핑 & 짐 정리"};
+      ev={text:"공항/역 이동 · 귀가"};
+    } else {
+      label=`${S.dest} · ${theme}`;
+      const cats=themeCat[theme]||themeCat["관광"];
+      am=city?slotP(cats[0]):searchSlot(themeTxt[theme].am,themeKw[theme]);
+      pm=city?slotP(cats[1]):searchSlot(themeTxt[theme].pm,themeKw[theme]);
+      ev=city?slotP("food"):searchSlot("현지 인기 맛집에서 저녁","맛집");
+      if(city){ const nt=pop("night"); if(nt) ev2={kind:"야경",place:nt}; }
+      else ev2=searchSlot("야경 명소에서 마무리","야경");
+    }
+    days.push({label,theme,arrival,departure,am,pm,ev,ev2});
   }
-  return days;
+  return {stays,days,hasCity:!!city,dest:S.dest,q};
 }
 
 /* ============ PACKING ENGINE ============ */
@@ -535,22 +639,45 @@ function summaryStrip(){
   </div>`;
 }
 
+function slotInner(slot){
+  if(!slot) return "";
+  if(slot.place){
+    const p=slot.place;
+    return `<div class="pl"><div class="pl-top"><span class="pl-kind">${esc(slot.kind)}</span>
+      <a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
+      <div class="pl-n">${esc(p.n)}</div>
+      <div class="pl-a">📍 ${esc(p.a)}</div>
+      <p class="pl-w">${esc(p.w)}</p></div>`;
+  }
+  return `<p class="slot-txt">${esc(slot.text)}${slot.search?` <a class="pl-map sm" href="${slot.search}" target="_blank" rel="noopener">지도에서 찾기 ↗</a>`:""}</p>`;
+}
 function viewPlan(){
-  const days=buildPlan();
-  const slot=(t,dot,txt)=>`<div class="slot"><div class="t"><span class="dot" style="background:${dot}"></span>${t}</div><p>${esc(txt)}</p></div>`;
-  return summaryStrip()+days.map((d,i)=>`
+  const plan=buildPlan();
+  let html=summaryStrip();
+  html+=`<div class="verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <div>여행 블로그·공식 관광정보로 선별한 <b>실제 장소</b>입니다. 각 <b>지도 ↗</b> 링크로 구글지도에서 위치·영업시간·평점을 바로 확인하세요.${plan.hasCity?"":` <b>${esc(plan.dest)}</b>은 큐레이션 DB에 없어 구글지도 검색 링크로 안내합니다.`}</div></div>`;
+  // 추천 숙소
+  if(plan.stays.length){
+    html+=`<div class="stay-card"><div class="stay-h"><span>🏨 추천 숙소</span><span class="stay-sub">${esc(plan.dest)} · 탭하면 구글지도에서 위치·요금 확인</span></div>
+      <div class="stay-list">${plan.stays.map(s=>`<a class="stay-item" href="${s.map}" target="_blank" rel="noopener">
+        <div class="stay-n">${esc(s.n)}</div><div class="stay-a">📍 ${esc(s.a)}</div><div class="stay-w">${esc(s.w)}</div>
+        <span class="stay-map">지도 ↗</span></a>`).join("")}</div></div>`;
+  }
+  // 일자별
+  html+=plan.days.map((d,i)=>`
     <div class="day">
       <div class="day-h">
         <div class="d"><small>DAY</small><b>${i+1}</b></div>
-        <div><h4>${i===0?"도착 · 여행 시작":i===days.length-1?"마무리 · 귀가":`${esc(S.dest)} ${d.theme}`}</h4>
-        <p>${["휴양","관광","액티비티","미식"].includes(d.theme)?d.theme+" 중심 하루":"이동일"}</p></div>
+        <div><h4>${esc(d.label)}</h4>
+        <p>${d.arrival?"체크인 & 첫 일정":d.departure?"이동일":d.theme+" 중심 하루"}</p></div>
       </div>
       <div class="slots">
-        ${slot("오전","#0B4EA2",d.am)}
-        ${slot("오후","#0E9FB5",d.pm)}
-        ${slot("저녁","#6E3FB0",d.ev)}
+        <div class="slot"><div class="t"><span class="dot" style="background:#0B4EA2"></span>오전</div>${slotInner(d.am)}</div>
+        <div class="slot"><div class="t"><span class="dot" style="background:#0E9FB5"></span>오후</div>${slotInner(d.pm)}</div>
+        <div class="slot"><div class="t"><span class="dot" style="background:#6E3FB0"></span>저녁</div>${slotInner(d.ev)}${d.ev2?slotInner(d.ev2):""}</div>
       </div>
     </div>`).join("");
+  return html;
 }
 
 function viewPack(){
