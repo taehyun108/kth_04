@@ -610,12 +610,12 @@ function buildPlan(){
   const ntPool = city?[].concat(tag(city.night,"야경"),tag(city.sights,"명소"),tag(city.active,"액티비티")):[];
   const fdPool = city?tag(city.food,"맛집"):[];
   const idx={am:0,pm:0,nt:0,fd:0};
-  function grab(pool,which,n,used){
+  function grab(pool,which,n,used,forceNight){
     const out=[]; if(!pool.length) return out; let guard=0;
     while(out.length<n && guard<pool.length*3){
       const p=pool[idx[which]%pool.length]; idx[which]++; guard++;
       if(used.has(p.n)) continue; used.add(p.n);
-      out.push({kind:p.kind,place:{...p,map:mapUrl(p.n,q)}});
+      out.push({kind:p.kind,place:{...p,map:mapUrl(p.n,q)},night:forceNight?true:undefined});
     }
     return out;
   }
@@ -633,7 +633,7 @@ function buildPlan(){
       label="도착 · 여행 시작";
       am={text:"공항/역 도착 · 숙소 체크인 & 짐 정리"};
       pm=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("숙소 주변 대표 명소 둘러보기","명소");
-      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used)}:searchSlot("야경 명소에서 마무리","야경");
+      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used,true)}:searchSlot("야경 명소에서 마무리","야경");
     } else if(departure){
       label="마무리 · 귀가";
       am=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("여유로운 브런치·카페","카페");
@@ -643,7 +643,7 @@ function buildPlan(){
       label=`${S.dest} · ${theme}`;
       am=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("오전 대표 명소·랜드마크","명소");
       pm=city?{list:grab(pmPool,"pm",PER_SLOT,used)}:searchSlot("오후 박물관·체험·명소","명소");
-      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used)}:searchSlot("야경 명소에서 마무리","야경");
+      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used,true)}:searchSlot("야경 명소에서 마무리","야경");
     }
     days.push({label,theme,arrival,departure,am,pm,nt,foods});
   }
@@ -716,47 +716,59 @@ function summaryStrip(){
   </div>`;
 }
 
-/* ============ TOY-STYLE PLACE ILLUSTRATIONS (original inline SVG) ============ */
+/* ============ TOY-STYLE PLACE ILLUSTRATIONS (모양 + 낮/밤 분리) ============ */
 const CL='<ellipse cx="24" cy="12" rx="11" ry="5" fill="#fff" opacity=".95"/><ellipse cx="33" cy="10" rx="7" ry="4" fill="#fff" opacity=".95"/>';
-const CL2='<ellipse cx="74" cy="46" rx="12" ry="5.5" fill="#fff" opacity=".9"/><ellipse cx="84" cy="44" rx="8" ry="4.2" fill="#fff" opacity=".9"/>';
 const SUN='<circle cx="84" cy="13" r="8" fill="#F5B82E"/>';
 const SKY='<rect width="100" height="62" fill="#9FD6F7"/>';
-function win(x,y,c){return `<rect x="${x}" y="${y}" width="3" height="3" rx="0.6" fill="${c||'#F7E08A'}"/>`;}
-const SCENE={
-  beach:SKY+SUN+CL+'<rect y="34" width="100" height="14" fill="#4FB0E6"/><path d="M0 44 Q12 40 25 44 T50 44 T75 44 T100 44 V48 H0Z" fill="#7ECBF0"/><rect y="47" width="100" height="15" fill="#F3DCA0"/><rect x="46" y="30" width="2.4" height="18" fill="#8a6d3b"/><path d="M47 30 q-13 -2 -16 8 q16 -5 16 0Z" fill="#E24438"/><path d="M47 30 q13 -2 16 8 q-16 -5 -16 0Z" fill="#F5B82E"/>',
-  mountain:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#7CC36A"/><polygon points="6,50 30,14 54,50" fill="#5AB552"/><polygon points="22,14 30,14 38,26 22,26" fill="#EAF6FF"/><polygon points="40,50 66,20 94,50" fill="#3E9B45"/><polygon points="60,20 66,20 74,32 58,32" fill="#EAF6FF"/>',
-  park:SKY+SUN+CL+'<rect y="44" width="100" height="18" fill="#7CC36A"/><rect x="22" y="40" width="3" height="10" fill="#9c6b3f"/><circle cx="23.5" cy="36" r="9" fill="#5AB552"/><rect x="52" y="42" width="3" height="10" fill="#9c6b3f"/><circle cx="53.5" cy="37" r="8" fill="#4CA84A"/><rect x="74" y="41" width="3" height="10" fill="#9c6b3f"/><circle cx="75.5" cy="36" r="9" fill="#5AB552"/>',
-  waterfall:SKY+CL+'<rect y="44" width="100" height="18" fill="#4FB0E6"/><polygon points="0,0 42,0 30,62 0,62" fill="#5AB552"/><polygon points="100,0 62,0 72,62 100,62" fill="#3E9B45"/><rect x="40" y="6" width="20" height="46" rx="4" fill="#EAF7FF"/><rect x="44" y="6" width="4" height="46" fill="#fff"/><rect x="52" y="6" width="4" height="46" fill="#fff"/><ellipse cx="50" cy="52" rx="18" ry="5" fill="#BFE6FA"/>',
-  temple:SKY+CL+'<rect y="46" width="100" height="16" fill="#8FCB78"/><rect x="30" y="20" width="5" height="34" fill="#D94A3F"/><rect x="65" y="20" width="5" height="34" fill="#D94A3F"/><rect x="24" y="16" width="52" height="6" rx="2" fill="#B5372E"/><rect x="27" y="24" width="46" height="4" fill="#D94A3F"/>',
-  castle:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#8FCB78"/><rect x="30" y="24" width="40" height="26" fill="#EFE6CF"/><path d="M30 24 h40 v-4 h-5 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-5Z" fill="#D8C9A6"/><rect x="46" y="34" width="8" height="16" fill="#B5372E"/><rect x="34" y="30" width="5" height="5" fill="#7FC1EC"/><rect x="61" y="30" width="5" height="5" fill="#7FC1EC"/><rect x="49" y="10" width="2" height="10" fill="#8a6d3b"/><path d="M51 10 h9 l-3 3 3 3 h-9Z" fill="#E24438"/>',
-  tower:SKY+SUN+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><polygon points="44,50 56,50 53,18 47,18" fill="#E24438"/><rect x="44" y="30" width="12" height="6" fill="#F5B82E"/><rect x="42" y="22" width="16" height="5" rx="2" fill="#D94A3F"/><rect x="49" y="6" width="2" height="12" fill="#B5372E"/><circle cx="50" cy="6" r="2" fill="#F5B82E"/>',
-  city:SKY+CL+'<rect y="46" width="100" height="16" fill="#B7C6D6"/><rect x="14" y="24" width="16" height="28" fill="#4FA0E6"/><rect x="34" y="16" width="16" height="36" fill="#2E9E9E"/><rect x="54" y="28" width="16" height="24" fill="#6C7FE0"/><rect x="72" y="20" width="15" height="32" fill="#5AB0D8"/>'+win(18,28)+win(24,28)+win(18,34)+win(24,34)+win(38,20)+win(44,20)+win(38,28)+win(44,28)+win(58,32)+win(64,32)+win(76,24)+win(82,24)+win(76,32)+win(82,32),
-  museum:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#C7B79a00"/><rect y="48" width="100" height="14" fill="#CBB99A"/><polygon points="30,22 70,22 50,10" fill="#E24438"/><rect x="28" y="22" width="44" height="4" fill="#EFE6CF"/><rect x="30" y="26" width="40" height="22" fill="#F3ECD9"/><rect x="34" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="42" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="50" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="58" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="65" y="28" width="3" height="20" fill="#D8C9A6"/>',
-  cafe:'<rect width="100" height="62" fill="#FBE7C9"/><path d="M18 8 q-2 4 1 8 M27 6 q-2 4 1 8 M36 8 q-2 4 1 8" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><rect x="16" y="24" width="42" height="24" rx="6" fill="#fff"/><rect x="16" y="24" width="42" height="7" rx="3" fill="#E24438"/><path d="M58 28 h8 a6 6 0 0 1 0 12 h-8" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="37" cy="52" rx="30" ry="4" fill="#EAD3AE"/>',
-  food:'<rect width="100" height="62" fill="#FBE7C9"/><path d="M40 8 q-2 5 1 10 M50 6 q-2 5 1 10 M60 8 q-2 5 1 10" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><path d="M22 30 h56 a28 20 0 0 1 -56 0Z" fill="#4FA0E6"/><path d="M22 30 h56 a28 20 0 0 1 -56 0Z" fill="none" stroke="#3B7BC0" stroke-width="0"/><ellipse cx="50" cy="30" rx="28" ry="4" fill="#EAF7FF"/><rect x="60" y="14" width="2" height="20" transform="rotate(18 61 24)" fill="#C98A4B"/><rect x="66" y="14" width="2" height="20" transform="rotate(24 67 24)" fill="#C98A4B"/>',
-  market:SKY+CL+'<rect y="46" width="100" height="16" fill="#C6B29A"/><g><rect x="10" y="30" width="34" height="18" fill="#F3ECD9"/><path d="M8 30 h38 l-4 -8 h-30Z" fill="#E24438"/><rect x="12" y="22" width="6" height="8" fill="#fff"/><rect x="24" y="22" width="6" height="8" fill="#fff"/><rect x="36" y="22" width="6" height="8" fill="#fff"/></g><g><rect x="56" y="32" width="34" height="16" fill="#F3ECD9"/><path d="M54 32 h38 l-4 -8 h-30Z" fill="#2E9E4F"/><rect x="58" y="24" width="6" height="8" fill="#fff"/><rect x="70" y="24" width="6" height="8" fill="#fff"/><rect x="82" y="24" width="6" height="8" fill="#fff"/></g>',
-  night:'<rect width="100" height="62" fill="#243A63"/><circle cx="80" cy="14" r="7" fill="#F5E6A0"/><circle cx="76" cy="11" r="6" fill="#243A63"/><g fill="#fff"><circle cx="20" cy="10" r="1"/><circle cx="34" cy="16" r="1"/><circle cx="50" cy="9" r="1"/><circle cx="62" cy="18" r="1"/><circle cx="14" cy="22" r="1"/></g><rect y="42" width="100" height="20" fill="#16233A"/><rect x="16" y="26" width="14" height="22" fill="#1E3050"/><rect x="40" y="20" width="14" height="28" fill="#22385C"/><rect x="66" y="30" width="14" height="18" fill="#1E3050"/>'+win(19,30)+win(24,30)+win(19,36)+win(24,36)+win(43,24)+win(48,24)+win(43,32)+win(48,32)+win(69,34)+win(74,34),
-  fun:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><circle cx="50" cy="30" r="20" fill="none" stroke="#E24438" stroke-width="2.4"/><circle cx="50" cy="30" r="3" fill="#F5B82E"/><g stroke="#6C4CB5" stroke-width="1.4"><line x1="50" y1="30" x2="50" y2="10"/><line x1="50" y1="30" x2="70" y2="30"/><line x1="50" y1="30" x2="50" y2="50"/><line x1="50" y1="30" x2="30" y2="30"/><line x1="50" y1="30" x2="64" y2="16"/><line x1="50" y1="30" x2="36" y2="44"/><line x1="50" y1="30" x2="64" y2="44"/><line x1="50" y1="30" x2="36" y2="16"/></g><circle cx="50" cy="10" r="3" fill="#4FA0E6"/><circle cx="70" cy="30" r="3" fill="#2E9E4F"/><circle cx="50" cy="50" r="3" fill="#F5B82E"/><circle cx="30" cy="30" r="3" fill="#E24438"/><rect x="49" y="50" width="2" height="0" /><polygon points="44,50 56,50 50,32" fill="#C98A4B"/>',
-  hotel:SKY+SUN+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><rect x="30" y="16" width="40" height="34" fill="#4FA0E6"/><rect x="30" y="16" width="40" height="6" fill="#2C7FC0"/>'+win(34,26,'#EAF7FF')+win(40,26,'#EAF7FF')+win(46,26,'#EAF7FF')+win(52,26,'#EAF7FF')+win(58,26,'#EAF7FF')+win(64,26,'#EAF7FF')+win(34,34,'#EAF7FF')+win(40,34,'#EAF7FF')+win(46,34,'#EAF7FF')+win(52,34,'#EAF7FF')+win(58,34,'#EAF7FF')+win(64,34,'#EAF7FF')+'<rect x="46" y="42" width="8" height="8" fill="#B5372E"/><polygon points="50,9 51.6,13 56,13 52,15.5 53.5,20 50,17 46.5,20 48,15.5 44,13 48.4,13" fill="#F5B82E"/>',
-  eiffel:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<path d="M37 50 Q45 30 49 12 L51 12 Q55 30 63 50 L57 50 Q54 34 50 22 Q46 34 43 50 Z" fill="#9C6B33"/>'+'<path d="M40 50 Q50 41 60 50" fill="none" stroke="#9C6B33" stroke-width="2.4"/>'+'<rect x="41" y="31" width="18" height="3" fill="#9C6B33"/>'+'<rect x="44.5" y="22" width="11" height="2.4" fill="#9C6B33"/>'+'<rect x="49" y="6" width="2" height="7" fill="#9C6B33"/>',
-  redtower:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<path d="M37 50 Q45 30 49 12 L51 12 Q55 30 63 50 L57 50 Q54 34 50 22 Q46 34 43 50 Z" fill="#E24438"/>'+'<rect x="41" y="31" width="18" height="3" fill="#fff"/>'+'<rect x="44.5" y="22" width="11" height="2.4" fill="#fff"/>'+'<rect x="49" y="6" width="2" height="7" fill="#E24438"/>',
-  arc:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<rect x="33" y="18" width="34" height="34" fill="#E7DCC0"/>'+'<rect x="31" y="14" width="38" height="5" rx="1.5" fill="#D8C9A6"/>'+'<path d="M44 52 v-15 a6 7 0 0 1 12 0 v15 Z" fill="#8FCB78"/>'+'<rect x="37" y="24" width="5" height="8" fill="#D8C9A6"/>'+'<rect x="58" y="24" width="5" height="8" fill="#D8C9A6"/>',
-  skytree:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<path d="M48 50 L48.8 20 L51.2 20 L52 50 Z" fill="#B9D3E6"/>'+'<ellipse cx="50" cy="26" rx="6" ry="2.6" fill="#8FB8D6"/>'+'<ellipse cx="50" cy="34" rx="4.6" ry="2.2" fill="#8FB8D6"/>'+'<rect x="49.4" y="6" width="1.2" height="14" fill="#B9D3E6"/>',
-  spire:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<path d="M46 50 L48.6 12 L50 6 L51.4 12 L54 50 Z" fill="#AEC6D8"/>'+'<line x1="50" y1="8" x2="50" y2="50" stroke="#8FB8D6" stroke-width="1"/>',
-  castle_jp:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<rect x="38" y="40" width="24" height="11" fill="#E7ECF2"/>'+'<path d="M34 40 L66 40 L60 34 L40 34 Z" fill="#2E7D5B"/>'+'<rect x="42" y="28" width="16" height="6" fill="#EEF3F8"/>'+'<path d="M39 28 L61 28 L56 23 L44 23 Z" fill="#2E7D5B"/>'+'<rect x="45" y="18" width="10" height="5" fill="#EEF3F8"/>'+'<path d="M43 18 L57 18 L53 13 L47 13 Z" fill="#2E7D5B"/>'+'<rect x="46" y="12" width="8" height="1.6" fill="#F5B82E"/>',
-  palace:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<rect x="30" y="42" width="40" height="9" fill="#CBB79A"/>'+'<rect x="35" y="34" width="4" height="9" fill="#B5372E"/>'+'<rect x="48" y="34" width="4" height="9" fill="#B5372E"/>'+'<rect x="61" y="34" width="4" height="9" fill="#B5372E"/>'+'<path d="M27 35 C36 27 64 27 73 35 L68 35 C60 30 40 30 32 35 Z" fill="#42506B"/>'+'<path d="M25 35 Q50 33 75 35 L73 37 Q50 34 27 37 Z" fill="#33405A"/>',
-  pagoda:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<rect x="33" y="26" width="6" height="25" fill="#B33A2E"/>'+'<rect x="61" y="26" width="6" height="25" fill="#B33A2E"/>'+'<path d="M28 26 L72 26 L64 18 L36 18 Z" fill="#5A3A2E"/>'+'<rect x="43" y="28" width="14" height="18" rx="4" fill="#D0342C"/>'+'<rect x="43" y="35" width="14" height="4" fill="#2A2A2A"/>',
-  cathedral:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/>'+'<rect x="36" y="20" width="10" height="31" fill="#CBCEC2"/>'+'<rect x="54" y="20" width="10" height="31" fill="#CBCEC2"/>'+'<rect x="46" y="26" width="8" height="25" fill="#BFC2B6"/>'+'<polygon points="46,26 54,26 50,20" fill="#BFC2B6"/>'+'<circle cx="50" cy="35" r="3.2" fill="#7FB2E0"/>'+'<rect x="36" y="17" width="10" height="3" fill="#B7BAAE"/>'+'<rect x="54" y="17" width="10" height="3" fill="#B7BAAE"/>',
-  basilica:SKY+CL+'<path d="M0 52 Q50 42 100 52 V62 H0Z" fill="#8FCB78"/>'+'<rect x="38" y="32" width="24" height="15" fill="#F2F2EC"/>'+'<path d="M44 32 a6 9 0 0 1 12 0 Z" fill="#E9E9DF"/>'+'<circle cx="41" cy="32" r="3.2" fill="#E9E9DF"/>'+'<circle cx="59" cy="32" r="3.2" fill="#E9E9DF"/>'+'<rect x="49.2" y="16" width="1.6" height="6" fill="#E9E9DF"/>',
-  pyramid:SKY+CL+'<rect y="46" width="100" height="16" fill="#C9BFA6"/>'+'<rect x="16" y="30" width="68" height="12" fill="#E0D6BD"/>'+win(22,34)+win(30,34)+win(70,34)+win(78,34)+'<polygon points="50,20 66,44 34,44" fill="#BFE3F7" opacity="0.85" stroke="#8FB8D6" stroke-width="1"/>'+'<line x1="50" y1="20" x2="50" y2="44" stroke="#8FB8D6" stroke-width="0.8"/>'+'<line x1="42" y1="32" x2="58" y2="32" stroke="#8FB8D6" stroke-width="0.8"/>',
-  towerhill:SKY+CL+'<path d="M0 52 Q50 32 100 52 V62 H0Z" fill="#6FBF63"/>'+'<rect x="48.5" y="20" width="3" height="22" fill="#D8DEE6"/>'+'<ellipse cx="50" cy="24" rx="5" ry="2.6" fill="#E24438"/>'+'<rect x="49.4" y="9" width="1.2" height="11" fill="#B9C2CC"/>',
+const STARS='<g fill="#fff"><circle cx="16" cy="10" r="1"/><circle cx="30" cy="16" r="1"/><circle cx="46" cy="9" r="1"/><circle cx="60" cy="14" r="1"/><circle cx="12" cy="24" r="1"/><circle cx="68" cy="8" r="1"/><circle cx="90" cy="30" r="1"/></g>';
+const DAYBG=SKY+CL+SUN;
+const NIGHTBG='<rect width="100" height="62" fill="#243A63"/>'+'<circle cx="82" cy="14" r="7" fill="#F5E6A0"/><circle cx="79" cy="12" r="6" fill="#243A63"/>'+STARS;
+function win(x,y,c){return '<rect x="'+x+'" y="'+y+'" width="3" height="3" rx="0.6" fill="'+(c||'#F7E08A')+'"/>';}
+const GG=n=>n?'#16233A':'#8FCB78';       // ground
+const SE=n=>n?'#17395A':'#4FB0E6';       // sea/water
+const gnd=n=>'<rect y="50" width="100" height="12" fill="'+GG(n)+'"/>';
+/* 각 모티프는 지면/물을 스스로 그리고, 하늘 배경은 svgScene이 낮/밤으로 붙인다 */
+const M={
+  beach:n=>'<rect y="34" width="100" height="14" fill="'+SE(n)+'"/>'+'<rect y="47" width="100" height="15" fill="'+(n?'#C9B88A':'#F3DCA0')+'"/>'+'<rect x="46" y="30" width="2.4" height="18" fill="#8a6d3b"/>'+'<path d="M47 30 q-13 -2 -16 8 q16 -5 16 0Z" fill="#E24438"/>'+'<path d="M47 30 q13 -2 16 8 q-16 -5 -16 0Z" fill="#F5B82E"/>',
+  mountain:n=>gnd(n)+'<polygon points="6,50 30,14 54,50" fill="#5AB552"/>'+'<polygon points="22,14 30,14 38,26 22,26" fill="#EAF6FF"/>'+'<polygon points="40,50 66,20 94,50" fill="#3E9B45"/>'+'<polygon points="60,20 66,20 74,32 58,32" fill="#EAF6FF"/>',
+  park:n=>gnd(n)+'<rect x="22" y="40" width="3" height="10" fill="#9c6b3f"/><circle cx="23.5" cy="36" r="9" fill="#5AB552"/>'+'<rect x="52" y="42" width="3" height="10" fill="#9c6b3f"/><circle cx="53.5" cy="37" r="8" fill="#4CA84A"/>'+'<rect x="74" y="41" width="3" height="10" fill="#9c6b3f"/><circle cx="75.5" cy="36" r="9" fill="#5AB552"/>',
+  waterfall:n=>'<rect y="44" width="100" height="18" fill="'+SE(n)+'"/>'+'<polygon points="0,0 42,0 30,62 0,62" fill="#5AB552"/><polygon points="100,0 62,0 72,62 100,62" fill="#3E9B45"/>'+'<rect x="40" y="6" width="20" height="46" rx="4" fill="#EAF7FF"/><rect x="44" y="6" width="4" height="46" fill="#fff"/><rect x="52" y="6" width="4" height="46" fill="#fff"/>'+'<ellipse cx="50" cy="52" rx="18" ry="5" fill="#BFE6FA"/>',
+  temple:n=>gnd(n)+'<rect x="30" y="20" width="5" height="30" fill="#D94A3F"/><rect x="65" y="20" width="5" height="30" fill="#D94A3F"/>'+'<rect x="24" y="16" width="52" height="6" rx="2" fill="#B5372E"/><rect x="27" y="24" width="46" height="4" fill="#D94A3F"/>',
+  castle:n=>gnd(n)+'<rect x="30" y="24" width="40" height="26" fill="#EFE6CF"/>'+'<path d="M30 24 h40 v-4 h-5 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-5Z" fill="#D8C9A6"/>'+'<rect x="46" y="34" width="8" height="16" fill="#B5372E"/>'+win(34,30,'#7FC1EC')+win(61,30,'#7FC1EC')+'<rect x="49" y="10" width="2" height="10" fill="#8a6d3b"/><path d="M51 10 h9 l-3 3 3 3 h-9Z" fill="#E24438"/>',
+  tower:n=>gnd(n)+'<polygon points="44,50 56,50 53,18 47,18" fill="#E24438"/><rect x="44" y="30" width="12" height="6" fill="#F5B82E"/><rect x="42" y="22" width="16" height="5" rx="2" fill="#D94A3F"/><rect x="49" y="6" width="2" height="12" fill="#B5372E"/><circle cx="50" cy="6" r="2" fill="#F5B82E"/>',
+  city:n=>'<rect y="46" width="100" height="16" fill="'+(n?'#16233A':'#B7C6D6')+'"/>'+'<rect x="14" y="24" width="16" height="28" fill="'+(n?'#1E3050':'#4FA0E6')+'"/><rect x="34" y="16" width="16" height="36" fill="'+(n?'#22385C':'#2E9E9E')+'"/><rect x="54" y="28" width="16" height="24" fill="'+(n?'#1E3050':'#6C7FE0')+'"/><rect x="72" y="20" width="15" height="32" fill="'+(n?'#22385C':'#5AB0D8')+'"/>'+win(18,28)+win(24,28)+win(18,36)+win(24,36)+win(38,20)+win(44,20)+win(38,30)+win(44,30)+win(58,32)+win(64,32)+win(76,24)+win(82,24)+win(76,34)+win(82,34),
+  museum:n=>gnd(n)+'<rect x="28" y="22" width="44" height="4" fill="#EFE6CF"/><polygon points="30,22 70,22 50,10" fill="#E24438"/>'+'<rect x="30" y="26" width="40" height="22" fill="#F3ECD9"/>'+'<rect x="34" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="42" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="50" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="58" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="65" y="28" width="3" height="20" fill="#D8C9A6"/>',
+  market:n=>gnd(n)+'<rect x="10" y="30" width="34" height="18" fill="#F3ECD9"/><path d="M8 30 h38 l-4 -8 h-30Z" fill="#E24438"/><rect x="12" y="22" width="6" height="8" fill="#fff"/><rect x="24" y="22" width="6" height="8" fill="#fff"/><rect x="36" y="22" width="6" height="8" fill="#fff"/>'+'<rect x="56" y="32" width="34" height="16" fill="#F3ECD9"/><path d="M54 32 h38 l-4 -8 h-30Z" fill="#2E9E4F"/><rect x="58" y="24" width="6" height="8" fill="#fff"/><rect x="70" y="24" width="6" height="8" fill="#fff"/><rect x="82" y="24" width="6" height="8" fill="#fff"/>',
+  fun:n=>gnd(n)+'<circle cx="50" cy="30" r="20" fill="none" stroke="#E24438" stroke-width="2.4"/><circle cx="50" cy="30" r="3" fill="#F5B82E"/>'+'<g stroke="#6C4CB5" stroke-width="1.4"><line x1="50" y1="30" x2="50" y2="10"/><line x1="50" y1="30" x2="70" y2="30"/><line x1="50" y1="30" x2="50" y2="50"/><line x1="50" y1="30" x2="30" y2="30"/><line x1="50" y1="30" x2="64" y2="16"/><line x1="50" y1="30" x2="36" y2="44"/><line x1="50" y1="30" x2="64" y2="44"/><line x1="50" y1="30" x2="36" y2="16"/></g>'+'<circle cx="50" cy="10" r="3" fill="#4FA0E6"/><circle cx="70" cy="30" r="3" fill="#2E9E4F"/><circle cx="50" cy="50" r="3" fill="#F5B82E"/><circle cx="30" cy="30" r="3" fill="#E24438"/>',
+  hotel:n=>gnd(n)+'<rect x="30" y="16" width="40" height="34" fill="#4FA0E6"/><rect x="30" y="16" width="40" height="6" fill="#2C7FC0"/>'+win(34,26,'#EAF7FF')+win(40,26,'#EAF7FF')+win(46,26,'#EAF7FF')+win(52,26,'#EAF7FF')+win(58,26,'#EAF7FF')+win(64,26,'#EAF7FF')+win(34,34,'#EAF7FF')+win(40,34,'#EAF7FF')+win(46,34,'#EAF7FF')+win(52,34,'#EAF7FF')+win(58,34,'#EAF7FF')+win(64,34,'#EAF7FF')+'<rect x="46" y="42" width="8" height="8" fill="#B5372E"/><polygon points="50,9 51.6,13 56,13 52,15.5 53.5,20 50,17 46.5,20 48,15.5 44,13 48.4,13" fill="#F5B82E"/>',
+  lighthouse:n=>'<rect y="47" width="100" height="15" fill="'+SE(n)+'"/>'+'<ellipse cx="50" cy="48" rx="16" ry="4" fill="'+(n?'#2A3B54':'#7C8A99')+'"/>'+'<rect x="46" y="18" width="8" height="30" fill="#F1F1F1"/>'+'<rect x="46" y="22" width="8" height="4" fill="#D0342C"/><rect x="46" y="30" width="8" height="4" fill="#D0342C"/><rect x="46" y="38" width="8" height="4" fill="#D0342C"/>'+'<rect x="44.4" y="14" width="11.2" height="4" rx="1" fill="#3A4A63"/>'+'<rect x="47.4" y="8" width="5.2" height="6" fill="#F5D142"/>'+'<polygon points="46,8 54,8 50,4" fill="#D0342C"/>'+'<path d="M53 11 L66 7 M53 12 L66 16" stroke="#F5D142" stroke-width="1" opacity="0.8"/>',
+  bridge:n=>'<rect y="43" width="100" height="12" fill="'+SE(n)+'"/>'+'<rect x="22" y="26" width="4" height="20" fill="#C94F45"/><rect x="72" y="26" width="4" height="20" fill="#C94F45"/>'+'<path d="M6 45 Q24 26 50 39 Q76 26 94 45" fill="none" stroke="#E56A5E" stroke-width="1.8"/>'+'<rect x="6" y="44" width="88" height="3" fill="#C9CDD3"/>'+'<g stroke="#E56A5E" stroke-width="0.7"><line x1="16" y1="42" x2="16" y2="44"/><line x1="34" y1="38" x2="34" y2="44"/><line x1="50" y1="39" x2="50" y2="44"/><line x1="66" y1="38" x2="66" y2="44"/><line x1="84" y1="42" x2="84" y2="44"/></g>'+(n?'<g fill="#F7E08A"><circle cx="24" cy="27" r="0.9"/><circle cx="74" cy="27" r="0.9"/><circle cx="34" cy="44" r="0.7"/><circle cx="50" cy="44" r="0.7"/><circle cx="66" cy="44" r="0.7"/></g>':''),
+  fountain:n=>gnd(n)+'<ellipse cx="50" cy="49" rx="22" ry="5.5" fill="'+SE(n)+'"/>'+'<path d="M50 24 C46 32 46 40 50 48 C54 40 54 32 50 24Z" fill="#CDEBFB"/>'+'<path d="M50 30 q-9 5 -13 16" stroke="#CDEBFB" stroke-width="1.6" fill="none"/><path d="M50 30 q9 5 13 16" stroke="#CDEBFB" stroke-width="1.6" fill="none"/>'+'<circle cx="38" cy="34" r="1.2" fill="#CDEBFB"/><circle cx="62" cy="34" r="1.2" fill="#CDEBFB"/><circle cx="50" cy="22" r="1.4" fill="#CDEBFB"/>',
+  boat:n=>'<rect y="46" width="100" height="9" fill="'+SE(n)+'"/>'+'<path d="M30 44 h40 l-5 7 h-30Z" fill="#EEF2F6"/>'+'<rect x="38" y="36" width="24" height="8" rx="1.5" fill="#7FB2E0"/>'+win(41,38,'#F7E08A')+win(47,38,'#F7E08A')+win(53,38,'#F7E08A')+win(59,38,'#F7E08A')+'<rect x="49" y="28" width="2" height="8" fill="#B5372E"/><path d="M51 28 h7 l-2 3 2 3 h-7Z" fill="#E24438"/>',
+  windmill:n=>gnd(n)+'<rect x="36" y="28" width="28" height="22" fill="#C0392B"/>'+win(41,33,'#F7E08A')+win(49,33,'#F7E08A')+win(57,33,'#F7E08A')+win(41,41,'#F7E08A')+win(49,41,'#F7E08A')+win(57,41,'#F7E08A')+'<g stroke="#E24438" stroke-width="3" stroke-linecap="round"><line x1="50" y1="24" x2="50" y2="12"/><line x1="50" y1="24" x2="62" y2="24"/><line x1="50" y1="24" x2="50" y2="36"/><line x1="50" y1="24" x2="38" y2="24"/></g>'+'<circle cx="50" cy="24" r="2.4" fill="#F5B82E"/>',
+  pavilion:n=>'<path d="M0 52 Q50 40 100 52 V62 H0Z" fill="'+(n?'#16233A':'#6FBF63')+'"/>'+'<rect x="42" y="34" width="3" height="12" fill="#B5372E"/><rect x="55" y="34" width="3" height="12" fill="#B5372E"/>'+'<path d="M36 34 C42 27 58 27 64 34 L60 34 C55 30 45 30 40 34 Z" fill="#42506B"/>'+'<path d="M34 35 Q50 33 66 35 L64 37 Q50 34 36 37 Z" fill="#33405A"/>',
+  eiffel:n=>gnd(n)+'<path d="M37 50 Q45 30 49 12 L51 12 Q55 30 63 50 L57 50 Q54 34 50 22 Q46 34 43 50 Z" fill="#9C6B33"/>'+'<path d="M40 50 Q50 41 60 50" fill="none" stroke="#9C6B33" stroke-width="2.4"/>'+'<rect x="41" y="31" width="18" height="3" fill="#9C6B33"/><rect x="44.5" y="22" width="11" height="2.4" fill="#9C6B33"/><rect x="49" y="6" width="2" height="7" fill="#9C6B33"/>'+(n?'<g fill="#F7E08A"><circle cx="50" cy="16" r="0.9"/><circle cx="47" cy="30" r="0.9"/><circle cx="53" cy="30" r="0.9"/><circle cx="44" cy="42" r="0.9"/><circle cx="56" cy="42" r="0.9"/></g>':''),
+  redtower:n=>gnd(n)+'<path d="M37 50 Q45 30 49 12 L51 12 Q55 30 63 50 L57 50 Q54 34 50 22 Q46 34 43 50 Z" fill="#E24438"/>'+'<rect x="41" y="31" width="18" height="3" fill="#fff"/><rect x="44.5" y="22" width="11" height="2.4" fill="#fff"/><rect x="49" y="6" width="2" height="7" fill="#E24438"/>',
+  arc:n=>gnd(n)+'<rect x="33" y="18" width="34" height="34" fill="#E7DCC0"/><rect x="31" y="14" width="38" height="5" rx="1.5" fill="#D8C9A6"/>'+'<path d="M44 52 v-15 a6 7 0 0 1 12 0 v15 Z" fill="'+GG(n)+'"/>'+'<rect x="37" y="24" width="5" height="8" fill="#D8C9A6"/><rect x="58" y="24" width="5" height="8" fill="#D8C9A6"/>',
+  skytree:n=>gnd(n)+'<path d="M48 50 L48.8 20 L51.2 20 L52 50 Z" fill="#B9D3E6"/><ellipse cx="50" cy="26" rx="6" ry="2.6" fill="#8FB8D6"/><ellipse cx="50" cy="34" rx="4.6" ry="2.2" fill="#8FB8D6"/><rect x="49.4" y="6" width="1.2" height="14" fill="#B9D3E6"/>',
+  spire:n=>gnd(n)+'<path d="M46 50 L48.6 12 L50 6 L51.4 12 L54 50 Z" fill="#AEC6D8"/><line x1="50" y1="8" x2="50" y2="50" stroke="#8FB8D6" stroke-width="1"/>',
+  castle_jp:n=>gnd(n)+'<rect x="38" y="40" width="24" height="11" fill="#E7ECF2"/><path d="M34 40 L66 40 L60 34 L40 34 Z" fill="#2E7D5B"/><rect x="42" y="28" width="16" height="6" fill="#EEF3F8"/><path d="M39 28 L61 28 L56 23 L44 23 Z" fill="#2E7D5B"/><rect x="45" y="18" width="10" height="5" fill="#EEF3F8"/><path d="M43 18 L57 18 L53 13 L47 13 Z" fill="#2E7D5B"/><rect x="46" y="12" width="8" height="1.6" fill="#F5B82E"/>',
+  palace:n=>gnd(n)+'<rect x="30" y="42" width="40" height="9" fill="#CBB79A"/><rect x="35" y="34" width="4" height="9" fill="#B5372E"/><rect x="48" y="34" width="4" height="9" fill="#B5372E"/><rect x="61" y="34" width="4" height="9" fill="#B5372E"/><path d="M27 35 C36 27 64 27 73 35 L68 35 C60 30 40 30 32 35 Z" fill="#42506B"/><path d="M25 35 Q50 33 75 35 L73 37 Q50 34 27 37 Z" fill="#33405A"/>',
+  pagoda:n=>gnd(n)+'<rect x="33" y="26" width="6" height="25" fill="#B33A2E"/><rect x="61" y="26" width="6" height="25" fill="#B33A2E"/><path d="M28 26 L72 26 L64 18 L36 18 Z" fill="#5A3A2E"/><rect x="43" y="28" width="14" height="18" rx="4" fill="#D0342C"/><rect x="43" y="35" width="14" height="4" fill="#2A2A2A"/>',
+  cathedral:n=>gnd(n)+'<rect x="36" y="20" width="10" height="31" fill="#CBCEC2"/><rect x="54" y="20" width="10" height="31" fill="#CBCEC2"/><rect x="46" y="26" width="8" height="25" fill="#BFC2B6"/><polygon points="46,26 54,26 50,20" fill="#BFC2B6"/><circle cx="50" cy="35" r="3.2" fill="#7FB2E0"/><rect x="36" y="17" width="10" height="3" fill="#B7BAAE"/><rect x="54" y="17" width="10" height="3" fill="#B7BAAE"/>',
+  basilica:n=>'<path d="M0 52 Q50 42 100 52 V62 H0Z" fill="'+GG(n)+'"/>'+'<rect x="38" y="32" width="24" height="15" fill="#F2F2EC"/><path d="M44 32 a6 9 0 0 1 12 0 Z" fill="#E9E9DF"/><circle cx="41" cy="32" r="3.2" fill="#E9E9DF"/><circle cx="59" cy="32" r="3.2" fill="#E9E9DF"/><rect x="49.2" y="16" width="1.6" height="6" fill="#E9E9DF"/>',
+  pyramid:n=>'<rect y="46" width="100" height="16" fill="'+(n?'#1A2B44':'#C9BFA6')+'"/>'+'<rect x="16" y="30" width="68" height="12" fill="'+(n?'#243A5C':'#E0D6BD')+'"/>'+win(22,34)+win(30,34)+win(70,34)+win(78,34)+'<polygon points="50,20 66,44 34,44" fill="#BFE3F7" opacity="0.85" stroke="#8FB8D6" stroke-width="1"/><line x1="50" y1="20" x2="50" y2="44" stroke="#8FB8D6" stroke-width="0.8"/><line x1="42" y1="32" x2="58" y2="32" stroke="#8FB8D6" stroke-width="0.8"/>',
+  towerhill:n=>'<path d="M0 52 Q50 32 100 52 V62 H0Z" fill="'+(n?'#16233A':'#6FBF63')+'"/>'+'<rect x="48.5" y="20" width="3" height="22" fill="#D8DEE6"/><ellipse cx="50" cy="24" rx="5" ry="2.6" fill="#E24438"/><rect x="49.4" y="9" width="1.2" height="11" fill="#B9C2CC"/>',
+  cafe:n=>'<rect width="100" height="62" fill="#FBE7C9"/><path d="M18 8 q-2 4 1 8 M27 6 q-2 4 1 8 M36 8 q-2 4 1 8" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><rect x="16" y="24" width="42" height="24" rx="6" fill="#fff"/><rect x="16" y="24" width="42" height="7" rx="3" fill="#E24438"/><path d="M58 28 h8 a6 6 0 0 1 0 12 h-8" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="37" cy="52" rx="30" ry="4" fill="#EAD3AE"/>',
+  food:n=>'<rect width="100" height="62" fill="#FBE7C9"/><path d="M40 8 q-2 5 1 10 M50 6 q-2 5 1 10 M60 8 q-2 5 1 10" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><path d="M22 30 h56 a28 20 0 0 1 -56 0Z" fill="#4FA0E6"/><ellipse cx="50" cy="30" rx="28" ry="4" fill="#EAF7FF"/><rect x="60" y="14" width="2" height="20" transform="rotate(18 61 24)" fill="#C98A4B"/><rect x="66" y="14" width="2" height="20" transform="rotate(24 67 24)" fill="#C98A4B"/>',
 };
-function svgScene(k){ return `<svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${SCENE[k]||SCENE.city}</svg>`; }
-function sceneOf(n,kind){
-  if(kind==="숙소") return "hotel";
-  if(kind==="카페") return "cafe";
-  if(kind==="맛집") return "food";
-  // 랜드마크 전용 일러스트 (박물관·야경 아이콘도 형태 우선)
+function svgScene(shape,night){
+  const fn=M[shape]||M.city;
+  const bg=(shape==="cafe"||shape==="food")?"":(night?NIGHTBG:DAYBG);
+  return '<svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+bg+fn(night)+'</svg>';
+}
+function shapeOf(n,kind){
+  // 랜드마크
   if(/에펠/.test(n)) return "eiffel";
   if(/도쿄타워/.test(n)) return "redtower";
   if(/개선문/.test(n)) return "arc";
@@ -768,29 +780,45 @@ function sceneOf(n,kind){
   if(/사크레쾨르|앵발리드|마들렌|팡테옹/.test(n)) return "basilica";
   if(/대성당|노트르담|성당|생트샤펠/.test(n)) return "cathedral";
   if(/센소지|시텐노지/.test(n)) return "pagoda";
-  if(/신궁|신사(?!이바시)|타이샤|스미요시|해동용궁사|용궁사|종묘/.test(n)) return "temple";
   if(/경복궁|창덕궁|덕수궁|경회루|고쿄|황거|궁$/.test(n)) return "palace";
-  if(kind==="야경") return "night";
-  if(kind==="박물관·문화") return "museum";
+  if(/신궁|신사(?!이바시)|타이샤|스미요시|해동용궁사|용궁사|종묘/.test(n)) return "temple";
+  // 구체적 모양
+  if(/등대/.test(n)) return "lighthouse";
+  if(/분수/.test(n)) return "fountain";
+  if(/대교|새연교|다리|현수교|브릿지/.test(n)) return "bridge";
+  if(/크루즈|유람선|리버크루즈|바토무슈|잠수함/.test(n)) return "boat";
+  if(/물랑루즈|풍차/.test(n)) return "windmill";
+  if(/팔각정|정자/.test(n)) return "pavilion";
   if(/폭포/.test(n)) return "waterfall";
-  if(/디즈니|유니버설|USJ|어드벤처|아쿠아|해유관|퓨로랜드|동물원|관람차|스파월드|잠수함|카약|유람선|크루즈|케이블카|캡슐|블루라인|스카이워크|승마|파크|파머스/.test(n)) return "fun";
+  if(/디즈니|유니버설|USJ|어드벤처|아쿠아|해유관|퓨로랜드|동물원|관람차|스파월드|카약|케이블카|캡슐|블루라인|스카이워크|승마|파크|파머스/.test(n)) return "fun";
   if(/타워|전망대|빌딩|츠텐카쿠|스카이덱/.test(n)) return "tower";
   if(/성$|팔레|가르니에|오페라|궁|궐|후원/.test(n)) return "castle";
   if(/사원|성지/.test(n)) return "temple";
-  if(/시장|상점가|요코초|무라|깡통|BIFF|다케시타|거리|골목|책방|아메리카무라|스크램블|도톤보리/.test(n)) return "market";
-  if(/해수욕장|해변|해안|코지|우도|마라도|다대포|송정|광안리|해운대|협재|함덕|월정리|곽지|주상절리|절리|용두암|태종대/.test(n)) return "beach";
-  if(/만장굴|동굴/.test(n)) return "mountain";
+  if(/시장|상점가|요코초|무라|깡통|BIFF|다케시타|거리|골목|책방|아메리카무라|스크램블/.test(n)) return "market";
+  if(/해수욕장|해변|해안|코지|우도|마라도|다대포|송정|광안리|해운대|협재|함덕|월정리|곽지/.test(n)) return "beach";
   if(/한라산|산방산|산$|오름|봉/.test(n)) return "mountain";
   if(/숲|정원|공원|교엔|카멜리아|힐$|비자림|사려니|한강|산책로|튈르리|뤽상부르|요요기|우에노|서울숲|나라 공원/.test(n)) return "park";
+  if(kind==="박물관·문화") return "museum";
   return "city";
 }
+function sceneOf(n,kind){
+  const night = kind==="야경";
+  let shape;
+  if(kind==="숙소") shape="hotel";
+  else if(kind==="카페") shape="cafe";
+  else if(kind==="맛집") shape="food";
+  else shape=shapeOf(n,kind);
+  return {shape,night};
+}
+
 const REASON_PREFIX={"명소":"이 지역 대표 명소","박물관·문화":"실내에서 즐기는 문화 코스","카페":"쉬어가기 좋은 카페","맛집":"현지에서 꼭 맛볼 곳","야경":"저녁 분위기·야경 명소","액티비티":"체험·액티비티로 추천","숙소":"위치 좋은 추천 숙소"};
 function reasonText(kind,w){ return (REASON_PREFIX[kind]||"추천")+" · "+w; }
 
-function placeCard(kind,p){
+function placeCard(kind,p,nightOverride){
   const sc=sceneOf(p.n,kind);
+  const night = nightOverride!==undefined ? nightOverride : sc.night;
   return `<div class="pl">
-    <div class="pl-img">${svgScene(sc)}<span class="pl-kind">${esc(kind)}</span></div>
+    <div class="pl-img">${svgScene(sc.shape,night)}<span class="pl-kind">${esc(kind)}</span></div>
     <div class="pl-top"><div class="pl-n">${esc(p.n)}</div><a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
     <div class="pl-a">📍 ${esc(p.a)}</div>
     <p class="pl-w"><b>추천 이유</b> ${esc(reasonText(kind,p.w))}</p></div>`;
@@ -799,7 +827,7 @@ function slotInner(slot){
   if(!slot) return "";
   if(slot.list){
     if(!slot.list.length) return `<p class="slot-txt">추천 정보 준비 중</p>`;
-    return slot.list.map(x=>placeCard(x.kind,x.place)).join("");
+    return slot.list.map(x=>placeCard(x.kind,x.place,x.night)).join("");
   }
   return `<p class="slot-txt">${esc(slot.text)}${slot.search?` <a class="pl-map sm" href="${slot.search}" target="_blank" rel="noopener">지도에서 찾기 ↗</a>`:""}</p>`;
 }
@@ -812,7 +840,7 @@ function viewPlan(){
   if(plan.stays.length){
     html+=`<div class="stay-card"><div class="stay-h"><span>🏨 추천 숙소</span><span class="stay-sub">${esc(plan.dest)} · 탭하면 구글지도에서 위치·요금 확인</span></div>
       <div class="stay-list">${plan.stays.map(s=>`<a class="stay-item" href="${s.map}" target="_blank" rel="noopener">
-        <div class="pl-img">${svgScene("hotel")}<span class="pl-kind">숙소</span></div>
+        <div class="pl-img">${svgScene("hotel",false)}<span class="pl-kind">숙소</span></div>
         <div class="stay-n">${esc(s.n)}</div><div class="stay-a">📍 ${esc(s.a)}</div>
         <div class="stay-w"><b>추천 이유</b> ${esc(reasonText("숙소",s.w))}</div>
         <span class="stay-map">지도 ↗</span></a>`).join("")}</div></div>`;
