@@ -6,55 +6,99 @@
 <title>Travel All-in-One</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Fredoka:wght@500;600;700&family=Gothic+A1:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
+/* ===== Toy-box (Andy's room) palette — daytime sky ===== */
 :root{
-  --bg:#F6F8FB; --surface:#FFFFFF; --surface-2:#EFF3F9; --surface-3:#E6EDF6;
-  --ink:#0F1E33; --muted:#5A6B82; --faint:#8496AE; --line:#DCE3EE;
-  --brand:#0B4EA2; --brand-ink:#083A79; --brand-soft:#E7F0FC;
-  --teal:#0E9FB5; --teal-soft:#DEF4F7;
-  --purple:#6E3FB0; --purple-soft:#EEE7F8;
-  --good:#1E9E6A; --good-soft:#E1F4EC;
-  --warn:#C77A12; --warn-soft:#FBEEDA;
-  --crit:#D0433B; --crit-soft:#FBE4E2;
-  --shadow:0 1px 2px rgba(15,30,51,.04),0 8px 24px rgba(15,30,51,.06);
-  --radius:16px; --radius-sm:10px;
+  --bg:#7FC1EC; --surface:#FFFFFF; --surface-2:#EEF6FC; --surface-3:#DCEBF7;
+  --ink:#1B2A44; --muted:#5A6B82; --faint:#8AA0B8; --line:#DCE7F1;
+  --brand:#2C7FC0; --brand-ink:#1C5F97; --brand-soft:#DCEEFB;
+  --teal:#2E9E4F; --teal-soft:#DEF3E2;
+  --purple:#6C4CB5; --purple-soft:#EAE3F8;
+  --good:#2E9E4F; --good-soft:#DEF3E2;
+  --warn:#D9930E; --warn-soft:#FBEED0;
+  --crit:#E24438; --crit-soft:#FBE1DE;
+  --woody:#F5B82E; --woody-ink:#B9820A; --woody-soft:#FBEED0; --red:#E24438;
+  --sky1:#BBE6FF; --sky2:#7FC1EC; --star:transparent;
+  --shadow:0 2px 4px rgba(27,42,68,.06),0 12px 28px rgba(27,42,68,.10);
+  --toy:0 4px 0 rgba(27,42,68,.18);
+  --radius:20px; --radius-sm:13px;
   --maxw:1180px;
 }
 :root:not([data-theme="light"]){}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0A111E; --surface:#111C2E; --surface-2:#16233A; --surface-3:#1D2E48;
-    --ink:#EAF1FB; --muted:#9FB1CA; --faint:#6F82A0; --line:#26374F;
-    --brand:#4F93E8; --brand-ink:#8FBEF3; --brand-soft:#152A47;
-    --teal:#3FC9DD; --teal-soft:#0F323A;
-    --purple:#AE92E4; --purple-soft:#241A3B;
-    --good:#43C58C; --good-soft:#12332A;
-    --warn:#E4A64B; --warn-soft:#33270F;
-    --crit:#EC6A62; --crit-soft:#361B1A;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    --bg:#0C1729; --surface:#152438; --surface-2:#1B2E46; --surface-3:#223a58;
+    --ink:#EAF1FB; --muted:#A6B6CE; --faint:#6F82A0; --line:#2A3D57;
+    --brand:#4FA0E6; --brand-ink:#8FC4F3; --brand-soft:#16304C;
+    --teal:#46C06A; --teal-soft:#123324;
+    --purple:#A78BE6; --purple-soft:#241A3B;
+    --good:#46C06A; --good-soft:#123324;
+    --warn:#F0B84A; --warn-soft:#332612;
+    --crit:#EF6A5F; --crit-soft:#3A1D1A;
+    --woody:#F5C24B; --woody-ink:#F5C24B; --woody-soft:#332612; --red:#EF6A5F;
+    --sky1:#132846; --sky2:#0C1729; --star:rgba(255,255,255,.7);
+    --shadow:0 2px 4px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.4);
+    --toy:0 4px 0 rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0A111E; --surface:#111C2E; --surface-2:#16233A; --surface-3:#1D2E48;
-  --ink:#EAF1FB; --muted:#9FB1CA; --faint:#6F82A0; --line:#26374F;
-  --brand:#4F93E8; --brand-ink:#8FBEF3; --brand-soft:#152A47;
-  --teal:#3FC9DD; --teal-soft:#0F323A;
-  --purple:#AE92E4; --purple-soft:#241A3B;
-  --good:#43C58C; --good-soft:#12332A;
-  --warn:#E4A64B; --warn-soft:#33270F;
-  --crit:#EC6A62; --crit-soft:#361B1A;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --bg:#0C1729; --surface:#152438; --surface-2:#1B2E46; --surface-3:#223a58;
+  --ink:#EAF1FB; --muted:#A6B6CE; --faint:#6F82A0; --line:#2A3D57;
+  --brand:#4FA0E6; --brand-ink:#8FC4F3; --brand-soft:#16304C;
+  --teal:#46C06A; --teal-soft:#123324;
+  --purple:#A78BE6; --purple-soft:#241A3B;
+  --good:#46C06A; --good-soft:#123324;
+  --warn:#F0B84A; --warn-soft:#332612;
+  --crit:#EF6A5F; --crit-soft:#3A1D1A;
+  --woody:#F5C24B; --woody-ink:#F5C24B; --woody-soft:#332612; --red:#EF6A5F;
+  --sky1:#132846; --sky2:#0C1729; --star:rgba(255,255,255,.7);
+  --shadow:0 2px 4px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.4);
+  --toy:0 4px 0 rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0; background:var(--bg); color:var(--ink);
+  margin:0; color:var(--ink);
   font-family:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:15px; line-height:1.6; letter-spacing:-.01em;
   -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120px 70px at 12% 22%, #fff 0 46%, transparent 48%),
+    radial-gradient(150px 80px at 78% 16%, #fff 0 46%, transparent 48%),
+    radial-gradient(110px 60px at 45% 40%, #fff 0 46%, transparent 48%),
+    radial-gradient(170px 90px at 88% 55%, #fff 0 44%, transparent 46%),
+    radial-gradient(130px 70px at 22% 68%, #fff 0 45%, transparent 47%),
+    radial-gradient(140px 75px at 62% 80%, #fff 0 45%, transparent 47%),
+    linear-gradient(180deg, var(--sky1), var(--sky2) 60%);
+  background-attachment:fixed;
 }
-h1,h2,h3,h4{font-family:"Gothic A1","Noto Sans KR",sans-serif; margin:0; line-height:1.25; text-wrap:balance;}
+:root[data-theme="dark"] body,
+:root:not([data-theme="light"]) body{}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{
+  background:
+    radial-gradient(1.5px 1.5px at 15% 20%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 15%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 35%, var(--star) 50%, transparent),
+    radial-gradient(2px 2px at 85% 45%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 25% 60%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 60% 72%, var(--star) 50%, transparent),
+    radial-gradient(2px 2px at 90% 80%, var(--star) 50%, transparent),
+    linear-gradient(180deg, var(--sky1), var(--sky2) 70%);
+  background-attachment:fixed;}}
+:root[data-theme="dark"] body{
+  background:
+    radial-gradient(1.5px 1.5px at 15% 20%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 70% 15%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 35%, var(--star) 50%, transparent),
+    radial-gradient(2px 2px at 85% 45%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 25% 60%, var(--star) 50%, transparent),
+    radial-gradient(1.5px 1.5px at 60% 72%, var(--star) 50%, transparent),
+    radial-gradient(2px 2px at 90% 80%, var(--star) 50%, transparent),
+    linear-gradient(180deg, var(--sky1), var(--sky2) 70%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{font-family:"Jua","Gothic A1","Noto Sans KR",sans-serif; margin:0; line-height:1.3; text-wrap:balance; font-weight:400; letter-spacing:0;}
 button{font-family:inherit; cursor:pointer}
 input,select{font-family:inherit}
 .tnum{font-variant-numeric:tabular-nums}
@@ -64,13 +108,15 @@ input,select{font-family:inherit}
   backdrop-filter:saturate(1.2) blur(10px); border-bottom:1px solid var(--line);}
 .top-in{max-width:var(--maxw); margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:16px;}
 .brand{display:flex; align-items:center; gap:11px; min-width:0;}
-.mark{width:38px; height:38px; border-radius:11px; flex:none; display:grid; place-items:center;
-  background:linear-gradient(140deg,var(--brand),var(--teal)); color:#fff; box-shadow:var(--shadow);}
+.mark{width:40px; height:40px; border-radius:14px; flex:none; display:grid; place-items:center;
+  background:linear-gradient(140deg,var(--brand),var(--teal)); color:#fff; box-shadow:var(--toy);
+  transform:rotate(-6deg)}
 .mark svg{width:22px; height:22px}
-.brand b{font-family:"Gothic A1",sans-serif; font-weight:800; font-size:17px; letter-spacing:-.02em; display:block; line-height:1.1}
+.brand b{font-family:"Fredoka","Jua","Noto Sans KR",sans-serif; font-weight:700; font-size:18px; letter-spacing:0; display:block; line-height:1.05}
 .brand span{font-size:11.5px; color:var(--muted); letter-spacing:.02em}
-.eyebrow{margin-left:6px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--purple); background:var(--purple-soft); padding:5px 10px; border-radius:999px; white-space:nowrap}
+.eyebrow{margin-left:6px; font-family:"Jua",sans-serif; font-size:11.5px; font-weight:400; letter-spacing:.04em;
+  color:var(--woody-ink); background:var(--woody-soft,#FBEED0); padding:5px 11px; border-radius:999px; white-space:nowrap;
+  border:1.5px solid var(--woody)}
 .spacer{flex:1}
 .tbtn{border:1px solid var(--line); background:var(--surface); color:var(--muted); width:40px; height:40px;
   border-radius:11px; display:grid; place-items:center; transition:.15s}
@@ -79,10 +125,14 @@ input,select{font-family:inherit}
 
 /* ---------- Layout ---------- */
 .wrap{max-width:var(--maxw); margin:0 auto; padding:26px 22px 70px;}
-.hero{margin:6px 0 22px}
-.hero h1{font-size:clamp(26px,4.2vw,40px); font-weight:900; letter-spacing:-.03em}
-.hero h1 .g{background:linear-gradient(100deg,var(--brand),var(--teal) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted); max-width:60ch; margin:10px 0 0; font-size:15.5px}
+.hero{margin:8px 0 22px; text-align:center}
+.hero h1{font-size:clamp(28px,4.6vw,46px); font-weight:400; letter-spacing:0;
+  color:var(--ink); text-shadow:0 2px 0 rgba(255,255,255,.4)}
+:root[data-theme="dark"] .hero h1{text-shadow:none}
+.hero h1 .g{background:linear-gradient(100deg,var(--red),var(--woody) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent}
+.hero p{color:var(--ink); max-width:56ch; margin:12px auto 0; font-size:15.5px; font-weight:500;
+  background:color-mix(in srgb,var(--surface) 62%,transparent); border-radius:999px; padding:8px 18px; display:inline-block}
 .grid{display:grid; grid-template-columns:390px 1fr; gap:22px; align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 
@@ -110,11 +160,12 @@ input,select{font-family:inherit}
 .chip:hover{border-color:var(--brand)}
 .chip[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff}
 .chip .e{font-size:14px}
-.go{margin-top:2px; border:0; background:linear-gradient(135deg,var(--brand),var(--brand-ink));
-  color:#fff; font-weight:800; font-size:15px; padding:14px; border-radius:var(--radius-sm);
-  box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent); transition:.15s; letter-spacing:.01em}
-.go:hover{filter:brightness(1.06); transform:translateY(-1px)}
-.go:active{transform:translateY(0)}
+.go{margin-top:4px; border:0; background:var(--woody); font-family:"Jua",sans-serif;
+  color:#3a2a05; font-weight:400; font-size:17px; padding:15px; border-radius:16px;
+  box-shadow:0 5px 0 var(--woody-ink); transition:transform .1s, box-shadow .1s; letter-spacing:.02em}
+.go:hover{filter:brightness(1.03)}
+.go:active{transform:translateY(4px); box-shadow:0 1px 0 var(--woody-ink)}
+:root[data-theme="dark"] .go{color:#2a1e04}
 .hint{font-size:11.5px;color:var(--faint);margin-top:-2px}
 
 /* ---------- Results ---------- */
@@ -147,7 +198,7 @@ input,select{font-family:inherit}
 .stat{flex:1; min-width:130px; background:var(--surface-2); border:1px solid var(--line);
   border-radius:12px; padding:13px 15px}
 .stat .k{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
-.stat .v{font-size:21px;font-weight:800;font-family:"Gothic A1",sans-serif;margin-top:3px;letter-spacing:-.02em}
+.stat .v{font-size:21px;font-weight:800;font-family:"Fredoka","Jua","Noto Sans KR",sans-serif;margin-top:3px;letter-spacing:-.02em}
 .stat .v small{font-size:12px;font-weight:600;color:var(--muted)}
 
 /* itinerary */
@@ -247,7 +298,7 @@ input,select{font-family:inherit}
 .perhead{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;
   justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .perhead .k{font-size:13px;color:var(--muted);font-weight:700}
-.perhead .v{font-size:20px;font-weight:800;font-family:"Gothic A1",sans-serif;font-variant-numeric:tabular-nums}
+.perhead .v{font-size:20px;font-weight:800;font-family:"Fredoka","Jua","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
 
 /* tips */
 .tips{display:flex;flex-direction:column;gap:11px}
@@ -469,57 +520,57 @@ updNights();
 const PLACES = {
   "제주": { alias:["제주","jeju"], q:"제주",
     stay:[{n:"그랜드 하얏트 제주",a:"제주시 노형동",w:"38층 오션·시티뷰 고층 호텔"},{n:"롯데호텔 제주",a:"서귀포 중문",w:"중문관광단지 리조트·정원"},{n:"제주신화월드",a:"서귀포 안덕",w:"테마파크·워터파크 복합리조트"}],
-    sights:[{n:"성산일출봉",a:"서귀포 성산",w:"유네스코 세계자연유산·일출 명소"},{n:"섭지코지",a:"서귀포 성산",w:"바다·등대 해안 산책로"},{n:"협재해수욕장",a:"제주시 한림",w:"에메랄드빛 백사장·비양도 뷰"},{n:"월정리 해변",a:"제주시 구좌",w:"카페거리·감성 해변"},{n:"우도",a:"제주시 우도면",w:"섬 속의 섬·스쿠터 투어"},{n:"카멜리아힐",a:"서귀포 안덕",w:"동백·수국 대형 수목원"}],
-    museum:[{n:"아르떼뮤지엄 제주",a:"제주시 애월",w:"몰입형 미디어아트 전시"},{n:"오설록 티뮤지엄",a:"서귀포 안덕",w:"녹차밭·차 문화 박물관"},{n:"본태박물관",a:"서귀포 안덕",w:"안도 타다오 건축·공예 전시"}],
-    cafe:[{n:"카페 노티드 제주",a:"제주시 애월",w:"오션뷰 감성 디저트 카페"},{n:"몽상 드 애월",a:"제주시 애월",w:"애월 해안 절벽 뷰 카페"},{n:"델문도",a:"제주시 구좌",w:"월정리 바다 앞 로스터리"}],
-    food:[{n:"자매국수",a:"제주시 일도이동",w:"제주 고기국수 대표 노포"},{n:"우진해장국",a:"제주시 삼도이동",w:"고사리 육개장 원조 맛집"},{n:"돈사돈",a:"제주시 노형동",w:"제주 흑돼지 구이 명가"}],
-    night:[{n:"이호테우 말등대",a:"제주시 이호동",w:"목마 등대·노을·야경 스팟"},{n:"새연교",a:"서귀포 서홍동",w:"보행교 야간 조명·서귀포항 뷰"},{n:"제주 동문시장 야시장",a:"제주시 일도일동",w:"먹거리·야시장 분위기"}],
-    active:[{n:"아쿠아플라넷 제주",a:"서귀포 성산",w:"국내 최대급 아쿠아리움"},{n:"한라산 영실코스",a:"서귀포 영실",w:"완만한 대표 등반 코스"},{n:"쇠소깍 카약",a:"서귀포 하효동",w:"용암 협곡 투명카약 체험"}] },
+    sights:[{n:"성산일출봉",a:"서귀포 성산",w:"유네스코 세계자연유산·일출"},{n:"섭지코지",a:"서귀포 성산",w:"바다·등대 해안 산책로"},{n:"한라산 국립공원",a:"제주 중앙",w:"남한 최고봉·백록담"},{n:"협재해수욕장",a:"제주시 한림",w:"에메랄드 백사장·비양도 뷰"},{n:"함덕해수욕장",a:"제주시 조천",w:"서우봉 낀 얕은 물 해변"},{n:"월정리 해변",a:"제주시 구좌",w:"카페거리·감성 해변"},{n:"우도",a:"제주시 우도면",w:"섬 속의 섬·스쿠터 투어"},{n:"천지연폭포",a:"서귀포 서귀동",w:"서귀포 대표 폭포"},{n:"정방폭포",a:"서귀포 동홍동",w:"바다로 직접 떨어지는 폭포"},{n:"만장굴",a:"제주시 구좌",w:"세계유산 용암동굴"},{n:"비자림",a:"제주시 구좌",w:"천년 비자나무 숲길"},{n:"사려니숲길",a:"제주시 조천",w:"삼나무 힐링 트레킹"},{n:"산방산·용머리해안",a:"서귀포 안덕",w:"기암 종상화산·해안 절경"},{n:"대포 주상절리대",a:"서귀포 중문",w:"육각 기둥 해안 절벽"},{n:"용두암",a:"제주시 용담동",w:"용 머리 형상 바위"},{n:"카멜리아힐",a:"서귀포 안덕",w:"동백·수국 대형 수목원"},{n:"새별오름",a:"제주시 애월",w:"억새·들불축제 오름"},{n:"한담해안산책로",a:"제주시 애월",w:"애월 바다 산책로"}],
+    museum:[{n:"아르떼뮤지엄 제주",a:"제주시 애월",w:"몰입형 미디어아트"},{n:"오설록 티뮤지엄",a:"서귀포 안덕",w:"녹차밭·차 문화 박물관"},{n:"본태박물관",a:"서귀포 안덕",w:"안도 타다오 건축·공예"},{n:"테디베어뮤지엄",a:"서귀포 중문",w:"테디베어 테마 박물관"},{n:"넥슨컴퓨터박물관",a:"제주시 노형동",w:"게임·컴퓨터 체험 박물관"},{n:"제주민속촌",a:"서귀포 표선",w:"옛 제주 마을 재현"}],
+    cafe:[{n:"카페 노티드 제주",a:"제주시 애월",w:"오션뷰 감성 디저트 카페"},{n:"몽상 드 애월",a:"제주시 애월",w:"애월 절벽 뷰 카페"},{n:"델문도",a:"제주시 구좌",w:"월정리 바다 앞 로스터리"},{n:"원앤온리",a:"서귀포 안덕",w:"산방산 뷰 대형 카페"},{n:"오늘은녹차한잔",a:"서귀포 안덕",w:"녹차밭 뷰 티카페"}],
+    food:[{n:"자매국수",a:"제주시 일도이동",w:"제주 고기국수 대표 노포"},{n:"우진해장국",a:"제주시 삼도이동",w:"고사리 육개장 맛집"},{n:"돈사돈",a:"제주시 노형동",w:"제주 흑돼지 구이 명가"},{n:"삼보식당",a:"제주시 이도일동",w:"갈치·한치물회 노포"},{n:"색달식당 중문본점",a:"서귀포 중문",w:"통갈치조림·구이"}],
+    night:[{n:"이호테우 말등대",a:"제주시 이호동",w:"목마 등대·노을 스팟"},{n:"새연교",a:"서귀포 서홍동",w:"야간 조명 보행교"},{n:"제주 동문시장 야시장",a:"제주시 일도일동",w:"먹거리 야시장"},{n:"사라봉공원",a:"제주시 건입동",w:"제주항 노을·야경 오름"},{n:"도두봉",a:"제주시 도두동",w:"공항·바다 조망 오름"}],
+    active:[{n:"아쿠아플라넷 제주",a:"서귀포 성산",w:"국내 최대급 아쿠아리움"},{n:"한라산 영실코스",a:"서귀포 영실",w:"완만한 대표 등반 코스"},{n:"쇠소깍 카약",a:"서귀포 하효동",w:"용암 협곡 투명카약"},{n:"우도 스쿠터 투어",a:"제주시 우도면",w:"섬 일주 라이딩"},{n:"마라도 유람선",a:"서귀포 대정",w:"최남단 섬 배 투어"},{n:"서귀포 잠수함",a:"서귀포 서홍동",w:"문섬 바닷속 관광"}] },
 
   "서울": { alias:["서울","seoul"], q:"서울",
-    stay:[{n:"롯데호텔 서울",a:"중구 을지로/명동",w:"명동·궁궐 도보권 시티호텔"},{n:"조선 팰리스",a:"강남구 대치동",w:"강남 럭셔리 5성 호텔"},{n:"라이즈 오토그래프",a:"마포구 홍대",w:"홍대 감성·디자인 호텔"}],
-    sights:[{n:"경복궁",a:"종로구 세종로",w:"조선 정궁·수문장 교대식"},{n:"북촌한옥마을",a:"종로구 계동",w:"한옥 골목·전통 뷰"},{n:"창덕궁 후원",a:"종로구 와룡동",w:"세계유산·비원 정원(예약)"},{n:"익선동 한옥거리",a:"종로구 익선동",w:"한옥 개조 카페·맛집 골목"},{n:"광장시장",a:"종로구 예지동",w:"빈대떡·마약김밥 먹거리"}],
-    museum:[{n:"국립중앙박물관",a:"용산구 용산동",w:"국내 최대 국립 박물관(무료)"},{n:"국립현대미술관 서울(MMCA)",a:"종로구 소격동",w:"현대미술 대표 전시관"},{n:"리움미술관",a:"용산구 한남동",w:"삼성 고미술·현대미술"}],
-    cafe:[{n:"어니언 성수",a:"성동구 성수동",w:"공장 개조 베이커리 카페"},{n:"대림창고",a:"성동구 성수동",w:"성수 복합문화 카페"},{n:"카페 어니언 안국",a:"종로구 안국동",w:"한옥 위 감성 카페"}],
-    food:[{n:"토속촌 삼계탕",a:"종로구 체부동",w:"경복궁 앞 삼계탕 명가"},{n:"을지로 노가리골목",a:"중구 을지로3가",w:"노포 호프·안주 거리"},{n:"광장시장 먹자골목",a:"종로구 예지동",w:"전·순대·회 로컬 미식"}],
-    night:[{n:"남산서울타워",a:"용산구 용산동",w:"서울 대표 야경 전망대"},{n:"북악스카이웨이 팔각정",a:"종로구 부암동",w:"도심·한강 드라이브 야경"},{n:"서울스카이(롯데월드타워)",a:"송파구 신천동",w:"국내 최고층 전망대"},{n:"반포대교 달빛무지개분수",a:"서초구 반포동",w:"한강 분수쇼 야경"}],
-    active:[{n:"여의도 한강공원",a:"영등포구 여의도동",w:"자전거·피크닉·유람선"},{n:"롯데월드 어드벤처",a:"송파구 잠실동",w:"실내외 테마파크"},{n:"서울숲",a:"성동구 성수동",w:"도심 대형 공원·산책"}] },
+    stay:[{n:"롯데호텔 서울",a:"중구 을지로/명동",w:"명동·궁궐 도보권 시티호텔"},{n:"조선 팰리스",a:"강남구 대치동",w:"강남 럭셔리 5성 호텔"},{n:"라이즈 오토그래프",a:"마포구 홍대",w:"홍대 감성 디자인 호텔"}],
+    sights:[{n:"경복궁",a:"종로구 세종로",w:"조선 정궁·수문장 교대식"},{n:"창덕궁·후원",a:"종로구 와룡동",w:"세계유산·비원(예약)"},{n:"덕수궁",a:"중구 정동",w:"돌담길·석조전"},{n:"종묘",a:"종로구 훈정동",w:"조선 왕실 사당(세계유산)"},{n:"북촌한옥마을",a:"종로구 계동",w:"한옥 골목·전통 뷰"},{n:"익선동 한옥거리",a:"종로구 익선동",w:"한옥 개조 카페·맛집"},{n:"인사동",a:"종로구 인사동",w:"전통 공예·갤러리 거리"},{n:"명동",a:"중구 명동",w:"쇼핑·먹거리 중심가"},{n:"남대문시장",a:"중구 남창동",w:"국내 최대 전통시장"},{n:"광장시장",a:"종로구 예지동",w:"빈대떡·마약김밥 먹거리"},{n:"동대문 DDP",a:"중구 을지로",w:"자하 하디드 건축 랜드마크"},{n:"청계천",a:"종로구 서린동",w:"도심 하천 산책로"},{n:"홍대거리",a:"마포구 서교동",w:"버스킹·클럽·쇼핑"},{n:"이태원·경리단길",a:"용산구 이태원동",w:"이국적 맛집·바 거리"},{n:"성수동",a:"성동구 성수동",w:"공장 개조 카페·팝업"},{n:"서촌",a:"종로구 통인동",w:"통인시장·골목 감성"}],
+    museum:[{n:"국립중앙박물관",a:"용산구 용산동",w:"국내 최대 박물관(무료)"},{n:"국립현대미술관 서울(MMCA)",a:"종로구 소격동",w:"현대미술 대표관"},{n:"리움미술관",a:"용산구 한남동",w:"고미술·현대미술"},{n:"전쟁기념관",a:"용산구 용산동",w:"대규모 군사 전시(무료)"},{n:"국립민속박물관",a:"종로구 세종로",w:"경복궁 내 민속 전시"},{n:"국립한글박물관",a:"용산구 서빙고로",w:"한글 테마 박물관"},{n:"서울공예박물관",a:"종로구 안국동",w:"공예 전문 박물관"}],
+    cafe:[{n:"어니언 성수",a:"성동구 성수동",w:"공장 개조 베이커리"},{n:"대림창고",a:"성동구 성수동",w:"성수 복합문화 카페"},{n:"카페 어니언 안국",a:"종로구 안국동",w:"한옥 위 감성 카페"},{n:"연남동 카페거리",a:"마포구 연남동",w:"경의선숲길 카페"}],
+    food:[{n:"토속촌 삼계탕",a:"종로구 체부동",w:"경복궁 앞 삼계탕 명가"},{n:"광장시장 먹자골목",a:"종로구 예지동",w:"전·순대·회 로컬 미식"},{n:"을지로 노가리골목",a:"중구 을지로3가",w:"노포 호프 거리"},{n:"명동교자",a:"중구 명동",w:"칼국수·만두 노포"},{n:"신당동 떡볶이타운",a:"중구 신당동",w:"즉석 떡볶이 원조"}],
+    night:[{n:"남산서울타워",a:"용산구 용산동",w:"서울 대표 야경 전망대"},{n:"서울스카이(롯데월드타워)",a:"송파구 신천동",w:"국내 최고층 전망대"},{n:"북악스카이웨이 팔각정",a:"종로구 부암동",w:"도심·한강 드라이브 야경"},{n:"반포대교 달빛무지개분수",a:"서초구 반포동",w:"한강 분수쇼"},{n:"응봉산",a:"성동구 응봉동",w:"서울숲·다리 야경 스팟"},{n:"세빛섬",a:"서초구 반포동",w:"한강 위 조명 인공섬"}],
+    active:[{n:"여의도 한강공원",a:"영등포구 여의도동",w:"자전거·피크닉·유람선"},{n:"롯데월드 어드벤처",a:"송파구 잠실동",w:"실내외 테마파크"},{n:"서울숲",a:"성동구 성수동",w:"도심 대형 공원"},{n:"낙산공원 성곽길",a:"종로구 동숭동",w:"한양도성 야경 산책"}] },
 
   "부산": { alias:["부산","busan","해운대","광안리"], q:"부산",
-    stay:[{n:"파라다이스 호텔 부산",a:"해운대구 중동",w:"해운대 해변 앞 5성 호텔"},{n:"시그니엘 부산",a:"해운대구 우동",w:"엘시티 초고층 오션뷰"},{n:"광안리 호텔가",a:"수영구 광안동",w:"광안대교 야경 접근성"}],
-    sights:[{n:"해운대 해수욕장",a:"해운대구 우동",w:"부산 대표 해변"},{n:"감천문화마을",a:"사하구 감천동",w:"산비탈 컬러풀 벽화마을"},{n:"흰여울문화마을",a:"영도구 영선동",w:"영도 절벽 바다뷰 골목"},{n:"해동용궁사",a:"기장군 기장읍",w:"바다 위 사찰·일출 명소"},{n:"광안리 해수욕장",a:"수영구 광안동",w:"광안대교 뷰·카페거리"}],
-    museum:[{n:"부산현대미술관",a:"사하구 낙동남로",w:"을숙도 현대미술관(무료)"},{n:"국립해양박물관",a:"영도구 동삼동",w:"해양 특화 국립 박물관"},{n:"영화의전당",a:"해운대구 우동",w:"BIFF·건축 랜드마크"}],
-    cafe:[{n:"웨이브온 카페",a:"기장군 장안읍",w:"오션뷰 대형 건축 카페"},{n:"후즈후무무 베이커리",a:"해운대구 달맞이길",w:"동굴 콘셉트 베이커리 카페"},{n:"랑데자뷰 해운대",a:"해운대구 중동",w:"오랜 오션뷰 카페"}],
-    food:[{n:"해운대 기와집 대구탕",a:"해운대구 우동",w:"시원한 대구탕 단일 메뉴 명가"},{n:"서면 돼지국밥거리",a:"부산진구 부전동",w:"부산 소울푸드 돼지국밥"},{n:"자갈치시장",a:"중구 남포동",w:"활어회·회센터"}],
-    night:[{n:"광안대교·광안리 밤바다",a:"수영구 광안동",w:"부산 대표 야경·드론쇼"},{n:"더베이101",a:"해운대구 우동",w:"마린시티 빌딩 야경 반영"},{n:"황령산 봉수대전망대",a:"남구 대연동",w:"부산 전경 야경 전망"}],
-    active:[{n:"해운대 블루라인파크 스카이캡슐",a:"해운대구 중동",w:"해안 캡슐열차·해변열차"},{n:"송도 해상케이블카",a:"서구 암남동",w:"바다 위 케이블카"},{n:"이기대 해안산책로",a:"남구 용호동",w:"기암·바다 트레킹"}] },
+    stay:[{n:"파라다이스 호텔 부산",a:"해운대구 중동",w:"해운대 해변 앞 5성"},{n:"시그니엘 부산",a:"해운대구 우동",w:"엘시티 초고층 오션뷰"},{n:"광안리 호텔가",a:"수영구 광안동",w:"광안대교 야경 접근성"}],
+    sights:[{n:"해운대 해수욕장",a:"해운대구 우동",w:"부산 대표 해변"},{n:"광안리 해수욕장",a:"수영구 광안동",w:"광안대교 뷰·카페거리"},{n:"감천문화마을",a:"사하구 감천동",w:"산비탈 컬러풀 벽화마을"},{n:"흰여울문화마을",a:"영도구 영선동",w:"절벽 바다뷰 골목"},{n:"태종대",a:"영도구 동삼동",w:"기암 해안 절벽 공원"},{n:"해동용궁사",a:"기장군 기장읍",w:"바다 위 사찰·일출"},{n:"송정해수욕장",a:"해운대구 송정동",w:"서핑 성지 해변"},{n:"다대포 해수욕장",a:"사하구 다대동",w:"낙조·꿈의낙조분수"},{n:"용두산공원·부산타워",a:"중구 광복동",w:"원도심 전망 타워"},{n:"국제시장",a:"중구 신창동",w:"먹거리·구제 전통시장"},{n:"BIFF광장",a:"중구 남포동",w:"영화제 거리·씨앗호떡"},{n:"자갈치시장",a:"중구 남포동",w:"활어회·해산물 시장"},{n:"오륙도 스카이워크",a:"남구 용호동",w:"바다 위 유리 전망대"},{n:"청사포 다릿돌전망대",a:"해운대구 중동",w:"바다 위 스카이워크"}],
+    museum:[{n:"부산현대미술관",a:"사하구 낙동남로",w:"을숙도 현대미술(무료)"},{n:"국립해양박물관",a:"영도구 동삼동",w:"해양 특화 박물관"},{n:"영화의전당",a:"해운대구 우동",w:"BIFF·건축 랜드마크"},{n:"부산근현대역사관",a:"중구 대청동",w:"원도심 근대사 전시"},{n:"유엔기념공원",a:"남구 대연동",w:"세계 유일 유엔군 묘지"}],
+    cafe:[{n:"웨이브온 카페",a:"기장군 장안읍",w:"오션뷰 대형 건축 카페"},{n:"후즈후무무 베이커리",a:"해운대구 달맞이길",w:"동굴 콘셉트 카페"},{n:"랑데자뷰 해운대",a:"해운대구 중동",w:"오랜 오션뷰 카페"},{n:"브라운핸즈 백제",a:"동구 초량동",w:"근대건축 개조 카페"}],
+    food:[{n:"해운대 기와집 대구탕",a:"해운대구 우동",w:"시원한 대구탕 명가"},{n:"서면 돼지국밥거리",a:"부산진구 부전동",w:"부산 소울푸드"},{n:"개금밀면",a:"부산진구 개금동",w:"부산식 밀면 원조급"},{n:"자갈치 회센터",a:"중구 남포동",w:"활어회·초장"},{n:"남포동 씨앗호떡",a:"중구 남포동",w:"부산 대표 길거리 간식"}],
+    night:[{n:"광안대교·광안리 밤바다",a:"수영구 광안동",w:"야경·주말 드론쇼"},{n:"더베이101",a:"해운대구 우동",w:"마린시티 빌딩 야경"},{n:"황령산 봉수대전망대",a:"남구 대연동",w:"부산 전경 야경"},{n:"부산타워(용두산)",a:"중구 광복동",w:"원도심 야경 전망"},{n:"다대포 꿈의낙조분수",a:"사하구 다대동",w:"대형 음악 분수쇼"}],
+    active:[{n:"해운대 블루라인파크 스카이캡슐",a:"해운대구 중동",w:"해안 캡슐·해변열차"},{n:"송도 해상케이블카",a:"서구 암남동",w:"바다 위 케이블카"},{n:"이기대 해안산책로",a:"남구 용호동",w:"기암 바다 트레킹"},{n:"부산 엑스더스카이",a:"해운대구 우동",w:"엘시티 초고층 전망대"},{n:"롯데월드 어드벤처 부산",a:"기장군 오시리아",w:"동부산 테마파크"}] },
 
   "도쿄": { alias:["도쿄","동경","tokyo","신주쿠","시부야"], q:"도쿄",
-    stay:[{n:"신주쿠",a:"JR 신주쿠역 일대",w:"교통 허브·쇼핑·맛집 밀집"},{n:"시부야",a:"시부야역 일대",w:"스크램블·쇼핑·야경 접근성"},{n:"긴자",a:"긴자역 일대",w:"고급·조용·도쿄역 인접"}],
-    sights:[{n:"센소지",a:"아사쿠사",w:"도쿄 最古 사찰·나카미세 거리"},{n:"시부야 스크램블 교차로",a:"시부야",w:"세계적 교차로·쇼핑 중심"},{n:"메이지 신궁",a:"하라주쿠",w:"도심 속 숲 신사"},{n:"신주쿠 교엔",a:"신주쿠",w:"일·프·영식 대형 정원"},{n:"하라주쿠 다케시타 거리",a:"하라주쿠",w:"패션·먹거리 스트리트"}],
-    museum:[{n:"도쿄국립박물관",a:"우에노 공원",w:"일본 최대 국립 박물관"},{n:"팀랩 플래닛 도쿄",a:"도요스",w:"몰입형 디지털아트(예약)"},{n:"모리미술관",a:"롯폰기힐즈",w:"현대미술+전망대 결합"}],
-    cafe:[{n:"블루보틀 기요스미시라카와",a:"고토구 기요스미",w:"블루보틀 일본 1호 로스터리"},{n:"스타벅스 리저브 로스터리 도쿄",a:"메구로구 나카메구로",w:"강변 대형 리저브 매장"},{n:"아오야마 플라워마켓 티하우스",a:"미나토구 미나미아오야마",w:"꽃에 둘러싸인 티카페"}],
-    food:[{n:"이치란 라멘 시부야",a:"시부야",w:"돈코츠 라멘 대표 체인"},{n:"츠키지 장외시장",a:"츠키지",w:"신선 초밥·해산물 미식"},{n:"오모이데요코초",a:"신주쿠 니시구치",w:"레트로 이자카야 골목"}],
-    night:[{n:"도쿄도청 전망대",a:"신주쿠",w:"무료 202m 파노라마 전망"},{n:"시부야 스카이",a:"시부야",w:"옥상 개방형 360° 전망대"},{n:"도쿄타워",a:"미나토구 시바",w:"도쿄 상징 야경 타워"},{n:"롯폰기힐즈 스카이덱",a:"롯폰기",w:"도쿄타워 조망 야경"}],
-    active:[{n:"도쿄 디즈니씨",a:"우라야스",w:"세계 유일 해양 테마 디즈니"},{n:"오다이바",a:"미나토구 다이바",w:"해변·쇼핑·야경 복합"},{n:"우에노 공원",a:"우에노",w:"박물관·동물원·산책"}] },
+    stay:[{n:"신주쿠",a:"JR 신주쿠역 일대",w:"교통 허브·쇼핑·맛집"},{n:"시부야",a:"시부야역 일대",w:"스크램블·쇼핑·야경"},{n:"긴자",a:"긴자역 일대",w:"고급·조용·도쿄역 인접"}],
+    sights:[{n:"센소지",a:"아사쿠사",w:"도쿄 最古 사찰·나카미세"},{n:"도쿄 스카이트리",a:"스미다구 오시아게",w:"634m 전파탑·전망대"},{n:"시부야 스크램블 교차로",a:"시부야",w:"세계적 교차로·쇼핑"},{n:"메이지 신궁",a:"하라주쿠",w:"도심 속 숲 신사"},{n:"신주쿠 교엔",a:"신주쿠",w:"일·프·영식 대형 정원"},{n:"하라주쿠 다케시타 거리",a:"하라주쿠",w:"패션·먹거리 스트리트"},{n:"도쿄역·마루노우치",a:"치요다구",w:"붉은 벽돌 역사·쇼핑"},{n:"긴자",a:"주오구 긴자",w:"명품·백화점 거리"},{n:"아키하바라",a:"치요다구",w:"전자·애니 오타쿠 성지"},{n:"우에노 공원",a:"다이토구 우에노",w:"박물관·동물원·벚꽃"},{n:"오다이바",a:"미나토구 다이바",w:"해변·쇼핑·야경 복합"},{n:"하마리큐 정원",a:"주오구",w:"바다 낀 에도 정원"},{n:"고쿄(황거)",a:"치요다구",w:"천황 거처·해자 산책"}],
+    museum:[{n:"도쿄국립박물관",a:"우에노 공원",w:"일본 최대 박물관"},{n:"팀랩 플래닛 도쿄",a:"도요스",w:"몰입형 디지털아트(예약)"},{n:"모리미술관",a:"롯폰기힐즈",w:"현대미술+전망대"},{n:"국립신미술관",a:"롯폰기",w:"기획전 중심 미술관"},{n:"미라이칸(과학미래관)",a:"오다이바",w:"체험형 과학관"},{n:"지브리미술관",a:"미타카",w:"스튜디오 지브리 테마(예약)"}],
+    cafe:[{n:"블루보틀 기요스미시라카와",a:"고토구 기요스미",w:"블루보틀 일본 1호점"},{n:"스타벅스 리저브 로스터리 도쿄",a:"메구로구 나카메구로",w:"강변 대형 리저브"},{n:"아오야마 플라워마켓 티하우스",a:"미나토구 미나미아오야마",w:"꽃 가득 티카페"}],
+    food:[{n:"이치란 라멘 시부야",a:"시부야",w:"돈코츠 라멘 대표"},{n:"츠키지 장외시장",a:"츠키지",w:"초밥·해산물 미식"},{n:"오모이데요코초",a:"신주쿠 니시구치",w:"레트로 이자카야 골목"},{n:"스시잔마이",a:"츠키지",w:"가성비 스시 체인"},{n:"몬자야키 거리",a:"주오구 츠키시마",w:"도쿄식 철판 몬자"}],
+    night:[{n:"도쿄도청 전망대",a:"신주쿠",w:"무료 202m 파노라마"},{n:"시부야 스카이",a:"시부야",w:"옥상 개방 360° 전망"},{n:"도쿄타워",a:"미나토구 시바",w:"도쿄 상징 야경 타워"},{n:"롯폰기힐즈 스카이덱",a:"롯폰기",w:"도쿄타워 조망"},{n:"도쿄 스카이트리 야경",a:"스미다구",w:"최고층 야간 전망"}],
+    active:[{n:"도쿄 디즈니랜드",a:"우라야스",w:"클래식 디즈니 파크"},{n:"도쿄 디즈니씨",a:"우라야스",w:"세계 유일 해양 디즈니"},{n:"우에노 동물원",a:"다이토구",w:"판다로 유명"},{n:"산리오 퓨로랜드",a:"타마시",w:"헬로키티 실내 테마파크"},{n:"오다이바",a:"미나토구",w:"해변·팀랩·쇼핑"}] },
 
   "오사카": { alias:["오사카","osaka","난바","도톤보리","우메다"], q:"오사카",
-    stay:[{n:"우메다(키타)",a:"오사카역 일대",w:"교통·쇼핑 중심·신칸센 접근"},{n:"난바·도톤보리(미나미)",a:"난바역 일대",w:"먹거리·나이트라이프 중심"},{n:"신사이바시",a:"신사이바시역",w:"쇼핑거리·중심 입지"}],
-    sights:[{n:"오사카성",a:"주오구 오사카조",w:"천수각·공원 대표 명소"},{n:"도톤보리",a:"주오구 도톤보리",w:"글리코 사인·먹거리 거리"},{n:"신세카이·츠텐카쿠",a:"나니와구",w:"레트로 거리·쿠시카츠"},{n:"시텐노지",a:"덴노지구",w:"일본 最古 관영 사찰"}],
-    museum:[{n:"오사카 역사박물관",a:"주오구 오테마에",w:"오사카성 옆 역사 전시"},{n:"국립국제미술관",a:"기타구 나카노시마",w:"지하 현대미술관"},{n:"오사카시립과학관",a:"기타구 나카노시마",w:"체험형 과학·플라네타륨"}],
-    cafe:[{n:"나카자키초 카페거리",a:"기타구 나카자키초",w:"레트로 골목 감성 카페"},{n:"쿠로몬 시장",a:"주오구 니혼바시",w:"오사카의 부엌·먹거리 시장"},{n:"호젠지 요코초",a:"주오구 난바",w:"돌길 노포 골목"}],
-    food:[{n:"도톤보리 오코노미야키·타코야키",a:"주오구 도톤보리",w:"오사카 소울푸드 거리"},{n:"신세카이 쿠시카츠",a:"나니와구",w:"튀김 꼬치 원조 골목"},{n:"우메다 야키니쿠",a:"기타구 우메다",w:"고급~노포 야키니쿠"}],
-    night:[{n:"우메다 스카이빌딩 공중정원",a:"기타구 오요도나카",w:"공중 전망대 야경"},{n:"츠텐카쿠",a:"나니와구 에비스",w:"레트로 타워 야경"},{n:"도톤보리 리버크루즈",a:"주오구 도톤보리",w:"네온 강변 야간 크루즈"}],
-    active:[{n:"유니버설 스튜디오 재팬(USJ)",a:"고노하나구",w:"닌텐도월드·해리포터"},{n:"가이유칸(해유관)",a:"미나토구",w:"세계 최대급 아쿠아리움"},{n:"난바 파크스",a:"주오구 난바",w:"옥상 정원 쇼핑몰"}] },
+    stay:[{n:"우메다(키타)",a:"오사카역 일대",w:"교통·쇼핑·신칸센 접근"},{n:"난바·도톤보리(미나미)",a:"난바역 일대",w:"먹거리·나이트라이프"},{n:"신사이바시",a:"신사이바시역",w:"쇼핑거리 중심 입지"}],
+    sights:[{n:"오사카성",a:"주오구 오사카조",w:"천수각·공원 대표 명소"},{n:"도톤보리",a:"주오구 도톤보리",w:"글리코 사인·먹거리"},{n:"신세카이·츠텐카쿠",a:"나니와구",w:"레트로 거리·쿠시카츠"},{n:"시텐노지",a:"덴노지구",w:"일본 最古 관영 사찰"},{n:"우메다 스카이빌딩",a:"기타구 오요도나카",w:"공중정원 전망대"},{n:"신사이바시스지 상점가",a:"주오구",w:"아케이드 쇼핑거리"},{n:"아메리카무라",a:"주오구 니시신사이바시",w:"오사카 젊음의 거리"},{n:"쿠로몬 시장",a:"주오구 니혼바시",w:"오사카의 부엌 시장"},{n:"나카노시마",a:"기타구",w:"강 사이 문화·건축 지구"},{n:"스미요시타이샤",a:"스미요시구",w:"고풍스런 대형 신사"},{n:"덴포잔 대관람차",a:"미나토구",w:"항구 대관람차·가이유칸"},{n:"호젠지 요코초",a:"주오구 난바",w:"돌길 노포 골목"}],
+    museum:[{n:"오사카 역사박물관",a:"주오구 오테마에",w:"오사카성 옆 역사 전시"},{n:"국립국제미술관",a:"기타구 나카노시마",w:"지하 현대미술관"},{n:"오사카시립과학관",a:"기타구 나카노시마",w:"체험·플라네타륨"},{n:"컵누들 뮤지엄 이케다",a:"이케다시",w:"나만의 컵라면 체험"},{n:"조폐박물관",a:"기타구",w:"화폐·벚꽃길로 유명"}],
+    cafe:[{n:"나카자키초 카페거리",a:"기타구 나카자키초",w:"레트로 골목 카페"},{n:"브루클린 로스팅 키타하마",a:"주오구 기타하마",w:"강변 테라스 카페"},{n:"릴로 커피 로스터스",a:"주오구 니시신사이바시",w:"스페셜티 로스터리"}],
+    food:[{n:"도톤보리 오코노미야키·타코야키",a:"주오구 도톤보리",w:"오사카 소울푸드"},{n:"신세카이 쿠시카츠",a:"나니와구",w:"튀김 꼬치 원조 골목"},{n:"우메다 야키니쿠",a:"기타구 우메다",w:"고급~노포 야키니쿠"},{n:"쿠로몬 시장 먹거리",a:"주오구 니혼바시",w:"해산물·과일 시식"},{n:"하리주 스키야키",a:"주오구 도톤보리",w:"노포 스키야키"}],
+    night:[{n:"우메다 스카이빌딩 공중정원",a:"기타구 오요도나카",w:"공중 전망대 야경"},{n:"츠텐카쿠",a:"나니와구 에비스",w:"레트로 타워 야경"},{n:"도톤보리 리버크루즈",a:"주오구 도톤보리",w:"네온 강변 크루즈"},{n:"아베노 하루카스 전망대",a:"아베노구",w:"일본 최고층 빌딩 전망"}],
+    active:[{n:"유니버설 스튜디오 재팬(USJ)",a:"고노하나구",w:"닌텐도월드·해리포터"},{n:"가이유칸(해유관)",a:"미나토구",w:"세계 최대급 아쿠아리움"},{n:"나라 공원",a:"근교 나라",w:"사슴·도다이지(근교)"},{n:"스파월드",a:"나니와구",w:"세계 온천 테마 스파"},{n:"히라카타 파크",a:"히라카타시",w:"오사카 근교 놀이공원"}] },
 
   "파리": { alias:["파리","paris"], q:"파리 프랑스",
     stay:[{n:"1구 루브르 지역",a:"1er, 루브르 인근",w:"중심·도보 관광 최적"},{n:"마레 지구",a:"3~4구",w:"부티크·카페 감성 골목"},{n:"생제르맹데프레",a:"6구",w:"카페·서점 고전 파리"}],
-    sights:[{n:"에펠탑",a:"7구 샹드마르스",w:"파리 상징·전망대"},{n:"개선문(에투알)",a:"8구 샹젤리제",w:"옥상 방사형 거리 조망"},{n:"노트르담 대성당",a:"4구 시테섬",w:"고딕 대성당(외관 관람)"},{n:"몽마르뜨 사크레쾨르",a:"18구",w:"언덕 성당·파리 전경"},{n:"샹젤리제 거리",a:"8구",w:"개선문~콩코르드 쇼핑가"}],
-    museum:[{n:"루브르 박물관",a:"1구",w:"모나리자·세계 최대 미술관"},{n:"오르세 미술관",a:"7구",w:"인상파 컬렉션 명소"},{n:"오랑주리 미술관",a:"1구 튈르리",w:"모네 수련 파노라마"},{n:"퐁피두 센터",a:"4구",w:"현대미술+옥상 전망"}],
+    sights:[{n:"에펠탑",a:"7구 샹드마르스",w:"파리 상징·전망대"},{n:"개선문(에투알)",a:"8구 샹젤리제",w:"옥상 방사형 거리 조망"},{n:"노트르담 대성당",a:"4구 시테섬",w:"고딕 대성당(외관)"},{n:"몽마르뜨 사크레쾨르",a:"18구",w:"언덕 성당·파리 전경"},{n:"샹젤리제 거리",a:"8구",w:"개선문~콩코르드 쇼핑가"},{n:"콩코르드 광장",a:"8구",w:"오벨리스크 대광장"},{n:"튈르리 정원",a:"1구",w:"루브르~콩코르드 정원"},{n:"뤽상부르 공원",a:"6구",w:"궁전 낀 시민 정원"},{n:"팔레 가르니에(오페라)",a:"9구",w:"화려한 오페라 극장"},{n:"앵발리드",a:"7구",w:"황금돔·나폴레옹 묘"},{n:"팡테옹",a:"5구 라탱지구",w:"위인 안치 신전"},{n:"생트샤펠",a:"1구 시테섬",w:"스테인드글라스 성당"},{n:"마들렌 사원",a:"8구",w:"신전 형태 성당"},{n:"갤러리 라파예트",a:"9구",w:"돔 천장 백화점"},{n:"센강",a:"파리 중심",w:"유람선·강변 산책"}],
+    museum:[{n:"루브르 박물관",a:"1구",w:"모나리자·세계 최대 미술관"},{n:"오르세 미술관",a:"7구",w:"인상파 컬렉션 명소"},{n:"오랑주리 미술관",a:"1구 튈르리",w:"모네 수련 파노라마"},{n:"퐁피두 센터",a:"4구",w:"현대미술+옥상 전망"},{n:"로댕 미술관",a:"7구",w:"생각하는 사람·정원"},{n:"케 브랑리 미술관",a:"7구",w:"비서구 문화 예술"},{n:"피카소 미술관",a:"3구 마레",w:"피카소 대규모 소장"}],
     cafe:[{n:"라뒤레 샹젤리제",a:"8구",w:"마카롱 원조 살롱 드 테"},{n:"카페 드 플로르",a:"6구 생제르맹",w:"문인들의 고전 카페"},{n:"라 레시클리(La Recyclerie)",a:"18구",w:"옛 기차역 개조 브런치"}],
-    food:[{n:"부이용 샤르티에",a:"9구 몽마르뜨",w:"100년 전통 가성비 브라스리"},{n:"르 콩투아르 뒤 를레",a:"6구 생제르맹",w:"인기 프렌치 비스트로"},{n:"앙젤리나",a:"1구 리볼리",w:"몽블랑·핫초콜릿 명가"}],
-    night:[{n:"트로카데로 광장",a:"16구",w:"에펠탑 야간 조명 뷰포인트"},{n:"몽파르나스 타워 전망대",a:"15구",w:"에펠탑 포함 파리 야경"},{n:"센강 야경 크루즈",a:"바토무슈 선착장",w:"강에서 보는 야경 유람"}],
-    active:[{n:"센강 유람선(바토무슈)",a:"8구 알마교",w:"주요 명소 강변 투어"},{n:"베르사유 궁전",a:"파리 근교",w:"궁전·정원 근교 나들이"},{n:"디즈니랜드 파리",a:"파리 근교 마른라발레",w:"유럽 최대 디즈니"}] },
+    food:[{n:"부이용 샤르티에",a:"9구",w:"100년 전통 가성비 브라스리"},{n:"르 콩투아르 뒤 를레",a:"6구 생제르맹",w:"인기 프렌치 비스트로"},{n:"앙젤리나",a:"1구 리볼리",w:"몽블랑·핫초콜릿 명가"},{n:"르 를레 드 랑트르코트",a:"6구",w:"스테이크 프리트 전문"},{n:"뒤 팽 에 데지데",a:"10구",w:"파리 인기 빵집"}],
+    night:[{n:"트로카데로 광장",a:"16구",w:"에펠탑 야간 조명 뷰"},{n:"몽파르나스 타워 전망대",a:"15구",w:"에펠탑 포함 파리 야경"},{n:"개선문 전망대",a:"8구",w:"샹젤리제 야경"},{n:"센강 야경 크루즈",a:"바토무슈 선착장",w:"강에서 보는 야경"},{n:"물랑루즈",a:"18구 몽마르뜨",w:"전설의 카바레 쇼"}],
+    active:[{n:"센강 유람선(바토무슈)",a:"8구 알마교",w:"명소 강변 투어"},{n:"베르사유 궁전",a:"파리 근교",w:"궁전·정원 나들이"},{n:"디즈니랜드 파리",a:"근교 마른라발레",w:"유럽 최대 디즈니"},{n:"지베르니 모네정원",a:"근교 지베르니",w:"모네 수련 정원(근교)"}] },
 };
 const CAT_LABEL = {sights:"명소",museum:"박물관·문화",cafe:"카페",food:"맛집",night:"야경",active:"액티비티"};
 
