@@ -235,6 +235,14 @@ input,select{font-family:inherit}
 .pl-a{font-size:11.5px;color:var(--faint);margin-top:2px}
 .pl-w{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
 .pl-w b{color:var(--brand);font-weight:800;font-size:10.5px;margin-right:3px;background:var(--brand-soft);padding:1px 6px;border-radius:999px}
+/* 추천 식당 row */
+.food-row{border-top:1px solid var(--line);padding:14px 16px 16px;background:var(--surface-2);border-radius:0 0 13px 13px}
+.food-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:11px}
+.food-h span:first-child{font-family:"Jua",sans-serif;font-size:14px;color:var(--ink)}
+.food-sub{font-size:11px;color:var(--faint)}
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.food-grid{grid-template-columns:1fr}}
+.food-grid .pl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 /* verify note */
 .verify{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border:1px solid color-mix(in srgb,var(--teal) 25%,transparent);
   border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:12.5px;color:var(--ink);line-height:1.5}
@@ -588,18 +596,29 @@ function resolveDest(){
   for(const key in PLACES){ if(PLACES[key].alias.some(a=>raw.includes(a))) return key; }
   return null;
 }
+const PER_SLOT=3; // 각 시간대 최소 추천 관광지 수
+const PER_FOOD=3; // 하루 최소 추천 식당 수
 function buildPlan(){
   const key=resolveDest();
   const city=key?PLACES[key]:null;
   const q=city?city.q:(S.dest||"여행지");
   const purposes=S.purpose.length?S.purpose:["관광"];
-  const themeCat={휴양:["cafe","sights"],관광:["sights","museum"],액티비티:["active","sights"],미식:["cafe","food"]};
-  const idx={sights:0,museum:0,cafe:0,food:0,night:0,active:0};
-  const pop=(cat)=>{ const list=city&&city[cat]||[]; if(!list.length) return null; const p=list[idx[cat]++ % list.length]; return {...p,map:mapUrl(p.n,q)}; };
-  const popFb=(cat)=> pop(cat)||pop("sights")||pop("food");
-  const slotP=(cat)=>{ const p=popFb(cat); return p?{kind:CAT_LABEL[cat],place:p}:{text:CAT_LABEL[cat]+" 탐방"}; };
-  const themeKw={휴양:"해변",관광:"명소",액티비티:"액티비티",미식:"맛집"};
-  const themeTxt={휴양:{am:"조식 후 해변·리조트에서 휴식",pm:"대표 해변에서 물놀이·일광욕"},관광:{am:"대표 명소·랜드마크 방문",pm:"박물관·미술관 또는 전망대"},액티비티:{am:"하이킹·수상 액티비티 체험",pm:"체험형 액티비티·투어"},미식:{am:"현지 시장·브런치 카페",pm:"향토 음식 맛집 투어"}};
+  const tag=(arr,kind)=>(arr||[]).map(p=>({...p,kind}));
+  // 시간대별 후보 풀 (넉넉히 확보 → 최소 3개 보장)
+  const amPool = city?[].concat(tag(city.sights,"명소"),tag(city.cafe,"카페"),tag(city.active,"액티비티"),tag(city.museum,"박물관·문화")):[];
+  const pmPool = city?[].concat(tag(city.museum,"박물관·문화"),tag(city.active,"액티비티"),tag(city.sights,"명소")):[];
+  const ntPool = city?[].concat(tag(city.night,"야경"),tag(city.sights,"명소"),tag(city.active,"액티비티")):[];
+  const fdPool = city?tag(city.food,"맛집"):[];
+  const idx={am:0,pm:0,nt:0,fd:0};
+  function grab(pool,which,n,used){
+    const out=[]; if(!pool.length) return out; let guard=0;
+    while(out.length<n && guard<pool.length*3){
+      const p=pool[idx[which]%pool.length]; idx[which]++; guard++;
+      if(used.has(p.n)) continue; used.add(p.n);
+      out.push({kind:p.kind,place:{...p,map:mapUrl(p.n,q)}});
+    }
+    return out;
+  }
   const searchSlot=(txt,kw)=>({text:txt,search:mapUrl(kw,q)});
 
   const stays = city?(city.stay||[]).slice(0,3).map(p=>({...p,map:mapUrl(p.n,q)})):[];
@@ -607,27 +626,26 @@ function buildPlan(){
   for(let i=0;i<S.days;i++){
     const arrival=i===0, departure=(i===S.days-1)&&S.days>1;
     const theme=arrival?"관광":purposes[(i-1)%purposes.length];
-    let am,pm,ev,ev2=null,label;
+    const used=new Set();
+    let am,pm,nt,foods,label;
+    foods = city?{list:grab(fdPool,"fd",PER_FOOD,used)}:searchSlot("현지 인기 맛집 찾기","맛집");
     if(arrival){
       label="도착 · 여행 시작";
       am={text:"공항/역 도착 · 숙소 체크인 & 짐 정리"};
-      pm=city?slotP("sights"):searchSlot("숙소 주변 대표 명소 둘러보기","명소");
-      ev=city?slotP("food"):searchSlot("현지 인기 맛집에서 저녁","맛집");
+      pm=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("숙소 주변 대표 명소 둘러보기","명소");
+      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used)}:searchSlot("야경 명소에서 마무리","야경");
     } else if(departure){
       label="마무리 · 귀가";
-      am=city?slotP("cafe"):searchSlot("여유로운 브런치·카페","카페");
+      am=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("여유로운 브런치·카페","카페");
       pm={text:"기념품 쇼핑 & 짐 정리"};
-      ev={text:"공항/역 이동 · 귀가"};
+      nt={text:"공항/역 이동 · 귀가"};
     } else {
       label=`${S.dest} · ${theme}`;
-      const cats=themeCat[theme]||themeCat["관광"];
-      am=city?slotP(cats[0]):searchSlot(themeTxt[theme].am,themeKw[theme]);
-      pm=city?slotP(cats[1]):searchSlot(themeTxt[theme].pm,themeKw[theme]);
-      ev=city?slotP("food"):searchSlot("현지 인기 맛집에서 저녁","맛집");
-      if(city){ const nt=pop("night"); if(nt) ev2={kind:"야경",place:nt}; }
-      else ev2=searchSlot("야경 명소에서 마무리","야경");
+      am=city?{list:grab(amPool,"am",PER_SLOT,used)}:searchSlot("오전 대표 명소·랜드마크","명소");
+      pm=city?{list:grab(pmPool,"pm",PER_SLOT,used)}:searchSlot("오후 박물관·체험·명소","명소");
+      nt=city?{list:grab(ntPool,"nt",PER_SLOT,used)}:searchSlot("야경 명소에서 마무리","야경");
     }
-    days.push({label,theme,arrival,departure,am,pm,ev,ev2});
+    days.push({label,theme,arrival,departure,am,pm,nt,foods});
   }
   return {stays,days,hasCity:!!city,dest:S.dest,q};
 }
@@ -769,15 +787,19 @@ function sceneOf(n,kind){
 const REASON_PREFIX={"명소":"이 지역 대표 명소","박물관·문화":"실내에서 즐기는 문화 코스","카페":"쉬어가기 좋은 카페","맛집":"현지에서 꼭 맛볼 곳","야경":"저녁 분위기·야경 명소","액티비티":"체험·액티비티로 추천","숙소":"위치 좋은 추천 숙소"};
 function reasonText(kind,w){ return (REASON_PREFIX[kind]||"추천")+" · "+w; }
 
+function placeCard(kind,p){
+  const sc=sceneOf(p.n,kind);
+  return `<div class="pl">
+    <div class="pl-img">${svgScene(sc)}<span class="pl-kind">${esc(kind)}</span></div>
+    <div class="pl-top"><div class="pl-n">${esc(p.n)}</div><a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
+    <div class="pl-a">📍 ${esc(p.a)}</div>
+    <p class="pl-w"><b>추천 이유</b> ${esc(reasonText(kind,p.w))}</p></div>`;
+}
 function slotInner(slot){
   if(!slot) return "";
-  if(slot.place){
-    const p=slot.place; const sc=sceneOf(p.n,slot.kind);
-    return `<div class="pl">
-      <div class="pl-img">${svgScene(sc)}<span class="pl-kind">${esc(slot.kind)}</span></div>
-      <div class="pl-top"><div class="pl-n">${esc(p.n)}</div><a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
-      <div class="pl-a">📍 ${esc(p.a)}</div>
-      <p class="pl-w"><b>추천 이유</b> ${esc(reasonText(slot.kind,p.w))}</p></div>`;
+  if(slot.list){
+    if(!slot.list.length) return `<p class="slot-txt">추천 정보 준비 중</p>`;
+    return slot.list.map(x=>placeCard(x.kind,x.place)).join("");
   }
   return `<p class="slot-txt">${esc(slot.text)}${slot.search?` <a class="pl-map sm" href="${slot.search}" target="_blank" rel="noopener">지도에서 찾기 ↗</a>`:""}</p>`;
 }
@@ -796,17 +818,25 @@ function viewPlan(){
         <span class="stay-map">지도 ↗</span></a>`).join("")}</div></div>`;
   }
   // 일자별
+  const foodInner=(f)=>{
+    if(f && f.list) return f.list.length?`<div class="food-grid">${f.list.map(x=>placeCard(x.kind,x.place)).join("")}</div>`:`<p class="slot-txt">추천 식당 준비 중</p>`;
+    return `<p class="slot-txt">${esc(f.text)}${f.search?` <a class="pl-map sm" href="${f.search}" target="_blank" rel="noopener">지도에서 찾기 ↗</a>`:""}</p>`;
+  };
   html+=plan.days.map((d,i)=>`
     <div class="day">
       <div class="day-h">
         <div class="d"><small>DAY</small><b>${i+1}</b></div>
         <div><h4>${esc(d.label)}</h4>
-        <p>${d.arrival?"체크인 & 첫 일정":d.departure?"이동일":d.theme+" 중심 하루"}</p></div>
+        <p>${d.arrival?"체크인 & 첫 일정":d.departure?"이동일":d.theme+" 중심 하루"} · 시간대별 3곳 추천</p></div>
       </div>
       <div class="slots">
-        <div class="slot"><div class="t"><span class="dot" style="background:#0B4EA2"></span>오전</div>${slotInner(d.am)}</div>
-        <div class="slot"><div class="t"><span class="dot" style="background:#0E9FB5"></span>오후</div>${slotInner(d.pm)}</div>
-        <div class="slot"><div class="t"><span class="dot" style="background:#6E3FB0"></span>저녁</div>${slotInner(d.ev)}${d.ev2?slotInner(d.ev2):""}</div>
+        <div class="slot"><div class="t"><span class="dot" style="background:#2C7FC0"></span>오전</div>${slotInner(d.am)}</div>
+        <div class="slot"><div class="t"><span class="dot" style="background:#2E9E4F"></span>오후</div>${slotInner(d.pm)}</div>
+        <div class="slot"><div class="t"><span class="dot" style="background:#6C4CB5"></span>야간</div>${slotInner(d.nt)}</div>
+      </div>
+      <div class="food-row">
+        <div class="food-h"><span>🍽 추천 식당</span> <span class="food-sub">아침·점심·저녁 중 골라 방문하세요 · 최소 3곳</span></div>
+        ${foodInner(d.foods)}
       </div>
     </div>`).join("");
   return html;
