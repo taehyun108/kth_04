@@ -220,15 +220,21 @@ input,select{font-family:inherit}
 .slot p{margin:0;font-size:13.5px;line-height:1.55}
 .slot-txt{color:var(--muted)}
 /* place card in slot */
-.pl+.pl{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.pl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.pl-kind{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft);padding:2px 7px;border-radius:999px}
-.pl-map{font-size:11px;font-weight:700;color:var(--brand);text-decoration:none;white-space:nowrap;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));padding:2px 8px;border-radius:999px;transition:.15s}
+.pl+.pl{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.pl-img{position:relative;height:76px;border-radius:12px;overflow:hidden;margin-bottom:8px;line-height:0;
+  border:1px solid rgba(0,0,0,.05);box-shadow:0 2px 0 rgba(27,42,68,.08)}
+.pl-img svg{width:100%;height:100%;display:block}
+.pl-img .pl-kind{position:absolute;left:6px;top:6px}
+.pl-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:3px}
+.pl-kind{font-family:"Jua",sans-serif;font-size:10.5px;font-weight:400;letter-spacing:.03em;color:var(--ink);
+  background:rgba(255,255,255,.92);padding:2px 8px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pl-map{font-size:11px;font-weight:700;color:var(--brand);text-decoration:none;white-space:nowrap;border:1.5px solid color-mix(in srgb,var(--brand) 35%,var(--line));padding:2px 8px;border-radius:999px;transition:.15s;flex:none}
 .pl-map:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 .pl-map.sm{display:inline-block;margin-top:5px}
-.pl-n{font-size:14.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.pl-n{font-size:14px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
 .pl-a{font-size:11.5px;color:var(--faint);margin-top:2px}
-.pl-w{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.pl-w{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+.pl-w b{color:var(--brand);font-weight:800;font-size:10.5px;margin-right:3px;background:var(--brand-soft);padding:1px 6px;border-radius:999px}
 /* verify note */
 .verify{display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border:1px solid color-mix(in srgb,var(--teal) 25%,transparent);
   border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:12.5px;color:var(--ink);line-height:1.5}
@@ -240,13 +246,15 @@ input,select{font-family:inherit}
 .stay-sub{font-size:11.5px;color:var(--faint)}
 .stay-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:620px){.stay-list{grid-template-columns:1fr}}
-.stay-item{display:block;position:relative;border:1px solid var(--line);border-radius:11px;padding:13px 13px 34px;
+.stay-item{display:block;position:relative;border:1px solid var(--line);border-radius:13px;padding:10px 12px 32px;
   text-decoration:none;color:var(--ink);background:var(--surface-2);transition:.15s}
-.stay-item:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+.stay-item:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--toy)}
+.stay-item .pl-img{height:68px;margin:0 0 9px}
 .stay-n{font-size:13.5px;font-weight:800;line-height:1.3}
 .stay-a{font-size:11px;color:var(--faint);margin-top:3px}
-.stay-w{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
-.stay-map{position:absolute;left:13px;bottom:11px;font-size:11px;font-weight:700;color:var(--brand)}
+.stay-w{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.stay-w b{color:var(--brand);font-weight:800;font-size:10.5px;margin-right:3px;background:var(--brand-soft);padding:1px 6px;border-radius:999px}
+.stay-map{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:700;color:var(--brand)}
 
 /* packing */
 .pack-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
@@ -690,15 +698,59 @@ function summaryStrip(){
   </div>`;
 }
 
+/* ============ TOY-STYLE PLACE ILLUSTRATIONS (original inline SVG) ============ */
+const CL='<ellipse cx="24" cy="12" rx="11" ry="5" fill="#fff" opacity=".95"/><ellipse cx="33" cy="10" rx="7" ry="4" fill="#fff" opacity=".95"/>';
+const CL2='<ellipse cx="74" cy="46" rx="12" ry="5.5" fill="#fff" opacity=".9"/><ellipse cx="84" cy="44" rx="8" ry="4.2" fill="#fff" opacity=".9"/>';
+const SUN='<circle cx="84" cy="13" r="8" fill="#F5B82E"/>';
+const SKY='<rect width="100" height="62" fill="#9FD6F7"/>';
+function win(x,y,c){return `<rect x="${x}" y="${y}" width="3" height="3" rx="0.6" fill="${c||'#F7E08A'}"/>`;}
+const SCENE={
+  beach:SKY+SUN+CL+'<rect y="34" width="100" height="14" fill="#4FB0E6"/><path d="M0 44 Q12 40 25 44 T50 44 T75 44 T100 44 V48 H0Z" fill="#7ECBF0"/><rect y="47" width="100" height="15" fill="#F3DCA0"/><rect x="46" y="30" width="2.4" height="18" fill="#8a6d3b"/><path d="M47 30 q-13 -2 -16 8 q16 -5 16 0Z" fill="#E24438"/><path d="M47 30 q13 -2 16 8 q-16 -5 -16 0Z" fill="#F5B82E"/>',
+  mountain:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#7CC36A"/><polygon points="6,50 30,14 54,50" fill="#5AB552"/><polygon points="22,14 30,14 38,26 22,26" fill="#EAF6FF"/><polygon points="40,50 66,20 94,50" fill="#3E9B45"/><polygon points="60,20 66,20 74,32 58,32" fill="#EAF6FF"/>',
+  park:SKY+SUN+CL+'<rect y="44" width="100" height="18" fill="#7CC36A"/><rect x="22" y="40" width="3" height="10" fill="#9c6b3f"/><circle cx="23.5" cy="36" r="9" fill="#5AB552"/><rect x="52" y="42" width="3" height="10" fill="#9c6b3f"/><circle cx="53.5" cy="37" r="8" fill="#4CA84A"/><rect x="74" y="41" width="3" height="10" fill="#9c6b3f"/><circle cx="75.5" cy="36" r="9" fill="#5AB552"/>',
+  waterfall:SKY+CL+'<rect y="44" width="100" height="18" fill="#4FB0E6"/><polygon points="0,0 42,0 30,62 0,62" fill="#5AB552"/><polygon points="100,0 62,0 72,62 100,62" fill="#3E9B45"/><rect x="40" y="6" width="20" height="46" rx="4" fill="#EAF7FF"/><rect x="44" y="6" width="4" height="46" fill="#fff"/><rect x="52" y="6" width="4" height="46" fill="#fff"/><ellipse cx="50" cy="52" rx="18" ry="5" fill="#BFE6FA"/>',
+  temple:SKY+CL+'<rect y="46" width="100" height="16" fill="#8FCB78"/><rect x="30" y="20" width="5" height="34" fill="#D94A3F"/><rect x="65" y="20" width="5" height="34" fill="#D94A3F"/><rect x="24" y="16" width="52" height="6" rx="2" fill="#B5372E"/><rect x="27" y="24" width="46" height="4" fill="#D94A3F"/>',
+  castle:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#8FCB78"/><rect x="30" y="24" width="40" height="26" fill="#EFE6CF"/><path d="M30 24 h40 v-4 h-5 v4 h-6 v-4 h-6 v4 h-6 v-4 h-6 v4 h-5Z" fill="#D8C9A6"/><rect x="46" y="34" width="8" height="16" fill="#B5372E"/><rect x="34" y="30" width="5" height="5" fill="#7FC1EC"/><rect x="61" y="30" width="5" height="5" fill="#7FC1EC"/><rect x="49" y="10" width="2" height="10" fill="#8a6d3b"/><path d="M51 10 h9 l-3 3 3 3 h-9Z" fill="#E24438"/>',
+  tower:SKY+SUN+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><polygon points="44,50 56,50 53,18 47,18" fill="#E24438"/><rect x="44" y="30" width="12" height="6" fill="#F5B82E"/><rect x="42" y="22" width="16" height="5" rx="2" fill="#D94A3F"/><rect x="49" y="6" width="2" height="12" fill="#B5372E"/><circle cx="50" cy="6" r="2" fill="#F5B82E"/>',
+  city:SKY+CL+'<rect y="46" width="100" height="16" fill="#B7C6D6"/><rect x="14" y="24" width="16" height="28" fill="#4FA0E6"/><rect x="34" y="16" width="16" height="36" fill="#2E9E9E"/><rect x="54" y="28" width="16" height="24" fill="#6C7FE0"/><rect x="72" y="20" width="15" height="32" fill="#5AB0D8"/>'+win(18,28)+win(24,28)+win(18,34)+win(24,34)+win(38,20)+win(44,20)+win(38,28)+win(44,28)+win(58,32)+win(64,32)+win(76,24)+win(82,24)+win(76,32)+win(82,32),
+  museum:SKY+SUN+CL+'<rect y="48" width="100" height="14" fill="#C7B79a00"/><rect y="48" width="100" height="14" fill="#CBB99A"/><polygon points="30,22 70,22 50,10" fill="#E24438"/><rect x="28" y="22" width="44" height="4" fill="#EFE6CF"/><rect x="30" y="26" width="40" height="22" fill="#F3ECD9"/><rect x="34" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="42" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="50" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="58" y="28" width="3" height="20" fill="#D8C9A6"/><rect x="65" y="28" width="3" height="20" fill="#D8C9A6"/>',
+  cafe:'<rect width="100" height="62" fill="#FBE7C9"/><path d="M18 8 q-2 4 1 8 M27 6 q-2 4 1 8 M36 8 q-2 4 1 8" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><rect x="16" y="24" width="42" height="24" rx="6" fill="#fff"/><rect x="16" y="24" width="42" height="7" rx="3" fill="#E24438"/><path d="M58 28 h8 a6 6 0 0 1 0 12 h-8" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="37" cy="52" rx="30" ry="4" fill="#EAD3AE"/>',
+  food:'<rect width="100" height="62" fill="#FBE7C9"/><path d="M40 8 q-2 5 1 10 M50 6 q-2 5 1 10 M60 8 q-2 5 1 10" stroke="#C98A4B" stroke-width="1.6" fill="none" opacity=".6"/><path d="M22 30 h56 a28 20 0 0 1 -56 0Z" fill="#4FA0E6"/><path d="M22 30 h56 a28 20 0 0 1 -56 0Z" fill="none" stroke="#3B7BC0" stroke-width="0"/><ellipse cx="50" cy="30" rx="28" ry="4" fill="#EAF7FF"/><rect x="60" y="14" width="2" height="20" transform="rotate(18 61 24)" fill="#C98A4B"/><rect x="66" y="14" width="2" height="20" transform="rotate(24 67 24)" fill="#C98A4B"/>',
+  market:SKY+CL+'<rect y="46" width="100" height="16" fill="#C6B29A"/><g><rect x="10" y="30" width="34" height="18" fill="#F3ECD9"/><path d="M8 30 h38 l-4 -8 h-30Z" fill="#E24438"/><rect x="12" y="22" width="6" height="8" fill="#fff"/><rect x="24" y="22" width="6" height="8" fill="#fff"/><rect x="36" y="22" width="6" height="8" fill="#fff"/></g><g><rect x="56" y="32" width="34" height="16" fill="#F3ECD9"/><path d="M54 32 h38 l-4 -8 h-30Z" fill="#2E9E4F"/><rect x="58" y="24" width="6" height="8" fill="#fff"/><rect x="70" y="24" width="6" height="8" fill="#fff"/><rect x="82" y="24" width="6" height="8" fill="#fff"/></g>',
+  night:'<rect width="100" height="62" fill="#243A63"/><circle cx="80" cy="14" r="7" fill="#F5E6A0"/><circle cx="76" cy="11" r="6" fill="#243A63"/><g fill="#fff"><circle cx="20" cy="10" r="1"/><circle cx="34" cy="16" r="1"/><circle cx="50" cy="9" r="1"/><circle cx="62" cy="18" r="1"/><circle cx="14" cy="22" r="1"/></g><rect y="42" width="100" height="20" fill="#16233A"/><rect x="16" y="26" width="14" height="22" fill="#1E3050"/><rect x="40" y="20" width="14" height="28" fill="#22385C"/><rect x="66" y="30" width="14" height="18" fill="#1E3050"/>'+win(19,30)+win(24,30)+win(19,36)+win(24,36)+win(43,24)+win(48,24)+win(43,32)+win(48,32)+win(69,34)+win(74,34),
+  fun:SKY+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><circle cx="50" cy="30" r="20" fill="none" stroke="#E24438" stroke-width="2.4"/><circle cx="50" cy="30" r="3" fill="#F5B82E"/><g stroke="#6C4CB5" stroke-width="1.4"><line x1="50" y1="30" x2="50" y2="10"/><line x1="50" y1="30" x2="70" y2="30"/><line x1="50" y1="30" x2="50" y2="50"/><line x1="50" y1="30" x2="30" y2="30"/><line x1="50" y1="30" x2="64" y2="16"/><line x1="50" y1="30" x2="36" y2="44"/><line x1="50" y1="30" x2="64" y2="44"/><line x1="50" y1="30" x2="36" y2="16"/></g><circle cx="50" cy="10" r="3" fill="#4FA0E6"/><circle cx="70" cy="30" r="3" fill="#2E9E4F"/><circle cx="50" cy="50" r="3" fill="#F5B82E"/><circle cx="30" cy="30" r="3" fill="#E24438"/><rect x="49" y="50" width="2" height="0" /><polygon points="44,50 56,50 50,32" fill="#C98A4B"/>',
+  hotel:SKY+SUN+CL+'<rect y="50" width="100" height="12" fill="#8FCB78"/><rect x="30" y="16" width="40" height="34" fill="#4FA0E6"/><rect x="30" y="16" width="40" height="6" fill="#2C7FC0"/>'+win(34,26,'#EAF7FF')+win(40,26,'#EAF7FF')+win(46,26,'#EAF7FF')+win(52,26,'#EAF7FF')+win(58,26,'#EAF7FF')+win(64,26,'#EAF7FF')+win(34,34,'#EAF7FF')+win(40,34,'#EAF7FF')+win(46,34,'#EAF7FF')+win(52,34,'#EAF7FF')+win(58,34,'#EAF7FF')+win(64,34,'#EAF7FF')+'<rect x="46" y="42" width="8" height="8" fill="#B5372E"/><polygon points="50,9 51.6,13 56,13 52,15.5 53.5,20 50,17 46.5,20 48,15.5 44,13 48.4,13" fill="#F5B82E"/>',
+};
+function svgScene(k){ return `<svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${SCENE[k]||SCENE.city}</svg>`; }
+function sceneOf(n,kind){
+  if(kind==="숙소") return "hotel";
+  if(kind==="카페") return "cafe";
+  if(kind==="맛집") return "food";
+  if(kind==="야경") return "night";
+  if(kind==="박물관·문화") return "museum";
+  if(/폭포/.test(n)) return "waterfall";
+  if(/디즈니|유니버설|USJ|롯데월드|아쿠아|해유관|퓨로랜드|동물원|관람차|스파월드|잠수함|카약|유람선|크루즈|케이블카|캡슐|블루라인|스카이워크|승마|파크|파머스|어드벤처/.test(n)) return "fun";
+  if(/타워|스카이|트리|전망대|빌딩|하루카스|DDP|엑스더스카이|63/.test(n)) return "tower";
+  if(/성$|오사카성|개선문|팔레|가르니에|오페라|궁|궐|후원/.test(n)) return "castle";
+  if(/대성당|성당|사원|신궁|신사|타이샤|시텐노지|센소지|종묘|팡테옹|생트샤펠|앵발리드|마들렌|사크레쾨르|용궁사/.test(n)) return "temple";
+  if(/시장|상점가|요코초|무라|깡통|BIFF|다케시타|거리|골목|책방|아메리카무라|차이나타운/.test(n)) return "market";
+  if(/해수욕장|해변|해안|코지|우도|마라도|다대포|송정|광안리|해운대|협재|함덕|월정리|곽지|섬/.test(n)) return "beach";
+  if(/한라산|산|오름|봉/.test(n)) return "mountain";
+  if(/숲|정원|공원|비자림|사려니|한강|산책로|튈르리|뤽상부르|요요기|우에노|서울숲|나라/.test(n)) return "park";
+  return "city";
+}
+const REASON_PREFIX={"명소":"이 지역 대표 명소","박물관·문화":"실내에서 즐기는 문화 코스","카페":"쉬어가기 좋은 카페","맛집":"현지에서 꼭 맛볼 곳","야경":"저녁 분위기·야경 명소","액티비티":"체험·액티비티로 추천","숙소":"위치 좋은 추천 숙소"};
+function reasonText(kind,w){ return (REASON_PREFIX[kind]||"추천")+" · "+w; }
+
 function slotInner(slot){
   if(!slot) return "";
   if(slot.place){
-    const p=slot.place;
-    return `<div class="pl"><div class="pl-top"><span class="pl-kind">${esc(slot.kind)}</span>
-      <a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
-      <div class="pl-n">${esc(p.n)}</div>
+    const p=slot.place; const sc=sceneOf(p.n,slot.kind);
+    return `<div class="pl">
+      <div class="pl-img">${svgScene(sc)}<span class="pl-kind">${esc(slot.kind)}</span></div>
+      <div class="pl-top"><div class="pl-n">${esc(p.n)}</div><a class="pl-map" href="${p.map}" target="_blank" rel="noopener">지도 ↗</a></div>
       <div class="pl-a">📍 ${esc(p.a)}</div>
-      <p class="pl-w">${esc(p.w)}</p></div>`;
+      <p class="pl-w"><b>추천 이유</b> ${esc(reasonText(slot.kind,p.w))}</p></div>`;
   }
   return `<p class="slot-txt">${esc(slot.text)}${slot.search?` <a class="pl-map sm" href="${slot.search}" target="_blank" rel="noopener">지도에서 찾기 ↗</a>`:""}</p>`;
 }
@@ -711,7 +763,9 @@ function viewPlan(){
   if(plan.stays.length){
     html+=`<div class="stay-card"><div class="stay-h"><span>🏨 추천 숙소</span><span class="stay-sub">${esc(plan.dest)} · 탭하면 구글지도에서 위치·요금 확인</span></div>
       <div class="stay-list">${plan.stays.map(s=>`<a class="stay-item" href="${s.map}" target="_blank" rel="noopener">
-        <div class="stay-n">${esc(s.n)}</div><div class="stay-a">📍 ${esc(s.a)}</div><div class="stay-w">${esc(s.w)}</div>
+        <div class="pl-img">${svgScene("hotel")}<span class="pl-kind">숙소</span></div>
+        <div class="stay-n">${esc(s.n)}</div><div class="stay-a">📍 ${esc(s.a)}</div>
+        <div class="stay-w"><b>추천 이유</b> ${esc(reasonText("숙소",s.w))}</div>
         <span class="stay-map">지도 ↗</span></a>`).join("")}</div></div>`;
   }
   // 일자별
