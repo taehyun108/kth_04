@@ -160,6 +160,9 @@ input,select{font-family:inherit}
 .chip:hover{border-color:var(--brand)}
 .chip[aria-pressed="true"]{background:var(--brand); border-color:var(--brand); color:#fff}
 .chip .e{font-size:14px}
+.chip.preset{border-style:dashed; border-color:color-mix(in srgb,var(--purple) 45%,var(--line)); color:var(--purple)}
+.chip.preset:hover{border-color:var(--purple)}
+.chip.preset[aria-pressed="true"]{background:var(--purple); border-color:var(--purple); border-style:solid; color:#fff}
 .go{margin-top:4px; border:0; background:var(--woody); font-family:"Jua",sans-serif;
   color:#3a2a05; font-weight:400; font-size:17px; padding:15px; border-radius:16px;
   box-shadow:0 5px 0 var(--woody-ink); transition:transform .1s, box-shadow .1s; letter-spacing:.02em}
@@ -362,6 +365,15 @@ input,select{font-family:inherit}
       <div class="panel-h"><span class="n">1</span><h2>여행 조건 입력</h2></div>
       <div class="form">
         <div class="field">
+          <label>여행 유형 프리셋 <span class="hint" style="display:inline">(원터치 설정)</span></label>
+          <div class="chips" id="presets">
+            <button type="button" class="chip preset" data-p="family"><span class="e">👨‍👩‍👧</span>가족여행</button>
+            <button type="button" class="chip preset" data-p="couple"><span class="e">💑</span>커플여행</button>
+            <button type="button" class="chip preset" data-p="business"><span class="e">💼</span>출장</button>
+            <button type="button" class="chip preset" data-p="backpack"><span class="e">🎒</span>배낭여행</button>
+          </div>
+        </div>
+        <div class="field">
           <label>여행 구분 <span class="req">*</span></label>
           <div class="seg" id="scope" role="group" aria-label="여행 구분">
             <button type="button" data-v="국내" aria-pressed="true">🇰🇷 국내</button>
@@ -531,6 +543,28 @@ $$("#purpose .chip").forEach(c=>c.addEventListener("click",()=>{
 function updNights(){ $("#nights").textContent = S.days>=1 ? (S.days-1)+"박 "+S.days+"일" : ""; }
 updNights();
 
+/* ============ 여행 유형 프리셋 ============ */
+const PRESETS = {
+  family:  {party:"가족", purpose:["휴양","관광"],        days:4, temp:"warm", label:"가족여행"},
+  couple:  {party:"커플", purpose:["휴양","미식"],        days:3, temp:"warm", label:"커플여행"},
+  business:{party:"혼자", purpose:["관광"],               days:2, temp:"warm", label:"출장"},
+  backpack:{party:"혼자", purpose:["관광","액티비티","미식"], days:6, temp:"warm", label:"배낭여행"},
+};
+function setSeg(id,val){ $$("#"+id+" button").forEach(b=>{ const on=b.dataset.v===val; b.setAttribute("aria-pressed",on?"true":"false"); if(on){ S[id]=val; if(id==="party") S.pax=+b.dataset.n; } }); }
+function setPurpose(vals){ $$("#purpose .chip").forEach(c=>c.setAttribute("aria-pressed", vals.includes(c.dataset.v)?"true":"false")); S.purpose=vals.slice(); }
+function applyPreset(key){
+  const p=PRESETS[key]; if(!p) return;
+  setSeg("party",p.party);
+  setPurpose(p.purpose);
+  S.days=p.days; $("#days").value=p.days; updNights();
+  S.temp=p.temp; $("#temp").value=p.temp;
+  $$("#presets .preset").forEach(b=>b.setAttribute("aria-pressed", b.dataset.p===key?"true":"false"));
+}
+$$("#presets .preset").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.p)));
+// 사용자가 인원/목적을 수동 변경하면 프리셋 강조 해제
+function clearPresetHighlight(){ $$("#presets .preset").forEach(b=>b.setAttribute("aria-pressed","false")); }
+$$("#party button, #purpose .chip").forEach(b=>b.addEventListener("click",clearPresetHighlight));
+
 /* ============ REAL PLACE DATABASE (여행 블로그·공식 관광정보 기반, 구글지도 링크 연동) ============ */
 /* 각 도시: alias(매칭), q(지도 검색어), stay/sights/museum/cafe/food/night/active */
 const PLACES = {
@@ -587,6 +621,23 @@ const PLACES = {
     food:[{n:"부이용 샤르티에",a:"9구",w:"100년 전통 가성비 브라스리"},{n:"르 콩투아르 뒤 를레",a:"6구 생제르맹",w:"인기 프렌치 비스트로"},{n:"앙젤리나",a:"1구 리볼리",w:"몽블랑·핫초콜릿 명가"},{n:"르 를레 드 랑트르코트",a:"6구",w:"스테이크 프리트 전문"},{n:"뒤 팽 에 데지데",a:"10구",w:"파리 인기 빵집"}],
     night:[{n:"트로카데로 광장",a:"16구",w:"에펠탑 야간 조명 뷰"},{n:"몽파르나스 타워 전망대",a:"15구",w:"에펠탑 포함 파리 야경"},{n:"개선문 전망대",a:"8구",w:"샹젤리제 야경"},{n:"센강 야경 크루즈",a:"바토무슈 선착장",w:"강에서 보는 야경"},{n:"물랑루즈",a:"18구 몽마르뜨",w:"전설의 카바레 쇼"}],
     active:[{n:"센강 유람선(바토무슈)",a:"8구 알마교",w:"명소 강변 투어"},{n:"베르사유 궁전",a:"파리 근교",w:"궁전·정원 나들이"},{n:"디즈니랜드 파리",a:"근교 마른라발레",w:"유럽 최대 디즈니"},{n:"지베르니 모네정원",a:"근교 지베르니",w:"모네 수련 정원(근교)"}] },
+  "강릉": { alias:["강릉","gangneung","안목","정동진"], q:"강릉",
+    stay:[{n:"세인트존스 호텔",a:"강문동 강문해변",w:"강문·경포 해변 앞 대형 호텔"},{n:"스카이베이 호텔 경포",a:"안현동 경포",w:"경포해변 인피니티풀 뷰"},{n:"씨마크 호텔",a:"순포동 경포",w:"경포 럭셔리 오션뷰"}],
+    sights:[{n:"경포대·경포호",a:"저동",w:"강릉 대표 누각·호수 둘레길"},{n:"경포해변",a:"안현동",w:"솔숲 낀 넓은 백사장"},{n:"오죽헌",a:"죽헌동",w:"신사임당·율곡 생가 고택"},{n:"선교장",a:"운정동",w:"조선 사대부 대저택"},{n:"안목 커피거리",a:"견소동",w:"바다 앞 카페 거리"},{n:"정동진",a:"강동면",w:"바다 최접점 기차역·일출"},{n:"주문진",a:"주문진읍",w:"항구·수산시장 여행지"},{n:"초당순두부마을",a:"초당동",w:"두부 요리 원조 마을"},{n:"강문해변",a:"강문동",w:"솟대다리·조용한 해변"},{n:"대관령 하늘목장",a:"대관령면",w:"초원·풍력 능선 뷰"}],
+    museum:[{n:"하슬라아트월드",a:"강동면",w:"바다 조각공원·미술관"},{n:"참소리축음기박물관",a:"저동",w:"축음기·에디슨 소장"},{n:"오죽헌시립박물관",a:"죽헌동",w:"강릉 향토·역사 전시"}],
+    cafe:[{n:"테라로사 커피공장",a:"구정면",w:"강릉 스페셜티 커피 성지"},{n:"보헤미안 박이추커피",a:"연곡면",w:"1세대 바리스타 로스터리"},{n:"강릉커피콩빵 강릉당",a:"견소동 안목",w:"강릉 대표 커피콩빵"}],
+    food:[{n:"초당할머니순두부",a:"초당동",w:"초당 순두부 노포"},{n:"동화가든",a:"초당동",w:"짬뽕순두부 유명"},{n:"엄지네포장마차",a:"임당동",w:"고추장 꼬막무침"},{n:"주문진 수산시장",a:"주문진읍",w:"활어회·해산물"},{n:"교동반점",a:"교동",w:"강릉식 짬뽕 노포"}],
+    night:[{n:"안목해변 야경",a:"견소동",w:"커피거리 밤바다"},{n:"강문 솟대다리",a:"강문동",w:"야간 조명 보행 다리"},{n:"정동진 모래시계공원",a:"강동면",w:"바다 낀 일출·야경 공원"},{n:"경포호 산책로",a:"저동",w:"호수 야간 산책"}],
+    active:[{n:"정동심곡 바다부채길",a:"강동면",w:"해안 절벽 트레킹"},{n:"대관령 양떼목장",a:"대관령면",w:"초원 산책·양 먹이주기"},{n:"경포 아쿠아리움",a:"안현동",w:"실내 아쿠아리움"}] },
+
+  "방콕": { alias:["방콕","bangkok","카오산"], q:"방콕 태국",
+    stay:[{n:"수쿰빗",a:"BTS 수쿰빗 라인",w:"교통·쇼핑·맛집 밀집"},{n:"시암",a:"시암·칫롬",w:"대형 쇼핑몰 중심"},{n:"리버사이드(차오프라야)",a:"아이콘시암 인근",w:"강변 야경·호텔"}],
+    sights:[{n:"왕궁(왓 프라깨우)",a:"프라나콘",w:"에메랄드 사원·최고 명소"},{n:"왓 포",a:"프라나콘",w:"거대 와불·마사지 발상지"},{n:"왓 아룬",a:"차오프라야 서안",w:"새벽 사원·강변 프라(탑)"},{n:"짜뚜짝 주말시장",a:"짜뚜짝",w:"세계 최대급 주말시장"},{n:"카오산로드",a:"프라나콘",w:"배낭여행자 거리·야시장"},{n:"아이콘시암",a:"차오프라야 강변",w:"초대형 럭셔리 몰"},{n:"아시아티크",a:"짜런끄룽",w:"강변 야시장·대관람차"},{n:"룸피니 공원",a:"실롬",w:"도심 속 대형 공원"},{n:"왓 사켓(황금산)",a:"프라나콘",w:"언덕 위 황금 체디"}],
+    museum:[{n:"짐 톰슨 하우스",a:"빠툼완",w:"태국 실크·전통가옥 박물관"},{n:"방콕 국립박물관",a:"프라나콘",w:"태국 최대 국립박물관"},{n:"MOCA 방콕",a:"짜뚜짝",w:"태국 현대미술관"}],
+    cafe:[{n:"블루웨일 카페",a:"마하랏",w:"버터플라이피 라떼 감성"},{n:"애프터유 디저트",a:"시암 등지",w:"허니토스트 인기 디저트"},{n:"팩토리 커피",a:"파야타이",w:"방콕 스페셜티 카페"}],
+    food:[{n:"팁싸마이",a:"프라나콘",w:"방콕 대표 팟타이"},{n:"쏨분 시푸드",a:"수라웡 등",w:"뿌팟퐁커리 유명"},{n:"제이 파이",a:"프라나콘",w:"미쉐린 게살 오믈렛"},{n:"카오산로드 길거리음식",a:"프라나콘",w:"팟타이·망고밥·꼬치"},{n:"수코시암 푸드코트",a:"아이콘시암",w:"몰 속 수상시장 푸드홀"}],
+    night:[{n:"왓 아룬 야경",a:"차오프라야",w:"조명 밝힌 새벽사원"},{n:"마하나콘 스카이워크",a:"실롬",w:"방콕 최고층 유리 전망"},{n:"아이콘시암 분수쇼",a:"강변",w:"강변 멀티미디어 분수쇼"},{n:"아시아티크 대관람차",a:"짜런끄룽",w:"강변 야시장 관람차"},{n:"차오프라야 디너크루즈",a:"강변 선착장",w:"강 위 야경 크루즈"}],
+    active:[{n:"담넌사두억 수상시장",a:"근교 랏차부리",w:"보트 수상시장(근교)"},{n:"차오프라야 보트투어",a:"차오프라야",w:"강 따라 사원 투어"},{n:"아유타야 유적",a:"근교 아유타야",w:"고대 왕조 유적(근교)"},{n:"사파리월드",a:"민부리",w:"사파리·마린파크"}] },
 };
 const CAT_LABEL = {sights:"명소",museum:"박물관·문화",cafe:"카페",food:"맛집",night:"야경",active:"액티비티"};
 
@@ -745,6 +796,7 @@ const M={
   bridge:n=>'<rect y="43" width="100" height="12" fill="'+SE(n)+'"/>'+'<rect x="22" y="26" width="4" height="20" fill="#C94F45"/><rect x="72" y="26" width="4" height="20" fill="#C94F45"/>'+'<path d="M6 45 Q24 26 50 39 Q76 26 94 45" fill="none" stroke="#E56A5E" stroke-width="1.8"/>'+'<rect x="6" y="44" width="88" height="3" fill="#C9CDD3"/>'+'<g stroke="#E56A5E" stroke-width="0.7"><line x1="16" y1="42" x2="16" y2="44"/><line x1="34" y1="38" x2="34" y2="44"/><line x1="50" y1="39" x2="50" y2="44"/><line x1="66" y1="38" x2="66" y2="44"/><line x1="84" y1="42" x2="84" y2="44"/></g>'+(n?'<g fill="#F7E08A"><circle cx="24" cy="27" r="0.9"/><circle cx="74" cy="27" r="0.9"/><circle cx="34" cy="44" r="0.7"/><circle cx="50" cy="44" r="0.7"/><circle cx="66" cy="44" r="0.7"/></g>':''),
   fountain:n=>gnd(n)+'<ellipse cx="50" cy="49" rx="22" ry="5.5" fill="'+SE(n)+'"/>'+'<path d="M50 24 C46 32 46 40 50 48 C54 40 54 32 50 24Z" fill="#CDEBFB"/>'+'<path d="M50 30 q-9 5 -13 16" stroke="#CDEBFB" stroke-width="1.6" fill="none"/><path d="M50 30 q9 5 13 16" stroke="#CDEBFB" stroke-width="1.6" fill="none"/>'+'<circle cx="38" cy="34" r="1.2" fill="#CDEBFB"/><circle cx="62" cy="34" r="1.2" fill="#CDEBFB"/><circle cx="50" cy="22" r="1.4" fill="#CDEBFB"/>',
   boat:n=>'<rect y="46" width="100" height="9" fill="'+SE(n)+'"/>'+'<path d="M30 44 h40 l-5 7 h-30Z" fill="#EEF2F6"/>'+'<rect x="38" y="36" width="24" height="8" rx="1.5" fill="#7FB2E0"/>'+win(41,38,'#F7E08A')+win(47,38,'#F7E08A')+win(53,38,'#F7E08A')+win(59,38,'#F7E08A')+'<rect x="49" y="28" width="2" height="8" fill="#B5372E"/><path d="M51 28 h7 l-2 3 2 3 h-7Z" fill="#E24438"/>',
+  stupa:n=>gnd(n)+'<rect x="40" y="44" width="20" height="6" fill="#EAD9B0"/>'+'<path d="M42 44 h16 l-3 -6 h-10Z" fill="#E8B84B"/>'+'<path d="M43.5 38 q6.5 -17 13 0 Z" fill="#E8B84B"/>'+'<rect x="48" y="20" width="4" height="6" fill="#E8B84B"/>'+'<polygon points="49,20 51,20 50,8" fill="#E8B84B"/>'+'<circle cx="50" cy="20" r="1.6" fill="#F5D66B"/>',
   windmill:n=>gnd(n)+'<rect x="36" y="28" width="28" height="22" fill="#C0392B"/>'+win(41,33,'#F7E08A')+win(49,33,'#F7E08A')+win(57,33,'#F7E08A')+win(41,41,'#F7E08A')+win(49,41,'#F7E08A')+win(57,41,'#F7E08A')+'<g stroke="#E24438" stroke-width="3" stroke-linecap="round"><line x1="50" y1="24" x2="50" y2="12"/><line x1="50" y1="24" x2="62" y2="24"/><line x1="50" y1="24" x2="50" y2="36"/><line x1="50" y1="24" x2="38" y2="24"/></g>'+'<circle cx="50" cy="24" r="2.4" fill="#F5B82E"/>',
   pavilion:n=>'<path d="M0 52 Q50 40 100 52 V62 H0Z" fill="'+(n?'#16233A':'#6FBF63')+'"/>'+'<rect x="42" y="34" width="3" height="12" fill="#B5372E"/><rect x="55" y="34" width="3" height="12" fill="#B5372E"/>'+'<path d="M36 34 C42 27 58 27 64 34 L60 34 C55 30 45 30 40 34 Z" fill="#42506B"/>'+'<path d="M34 35 Q50 33 66 35 L64 37 Q50 34 36 37 Z" fill="#33405A"/>',
   eiffel:n=>gnd(n)+'<path d="M37 50 Q45 30 49 12 L51 12 Q55 30 63 50 L57 50 Q54 34 50 22 Q46 34 43 50 Z" fill="#9C6B33"/>'+'<path d="M40 50 Q50 41 60 50" fill="none" stroke="#9C6B33" stroke-width="2.4"/>'+'<rect x="41" y="31" width="18" height="3" fill="#9C6B33"/><rect x="44.5" y="22" width="11" height="2.4" fill="#9C6B33"/><rect x="49" y="6" width="2" height="7" fill="#9C6B33"/>'+(n?'<g fill="#F7E08A"><circle cx="50" cy="16" r="0.9"/><circle cx="47" cy="30" r="0.9"/><circle cx="53" cy="30" r="0.9"/><circle cx="44" cy="42" r="0.9"/><circle cx="56" cy="42" r="0.9"/></g>':''),
@@ -769,11 +821,12 @@ function svgScene(shape,night){
 }
 function shapeOf(n,kind){
   // 랜드마크
+  if(/왓 아룬|왓 포|왓포|왕궁|프라깨우|사켓|황금산|아유타야|체디|스투파/.test(n)) return "stupa";
   if(/에펠/.test(n)) return "eiffel";
   if(/도쿄타워/.test(n)) return "redtower";
   if(/개선문/.test(n)) return "arc";
   if(/스카이트리/.test(n)) return "skytree";
-  if(/롯데월드타워|서울스카이|우메다 스카이빌딩|스카이빌딩|하루카스|엑스더스카이|63빌딩|시부야 스카이/.test(n)) return "spire";
+  if(/롯데월드타워|서울스카이|우메다 스카이빌딩|스카이빌딩|하루카스|엑스더스카이|63빌딩|시부야 스카이|마하나콘/.test(n)) return "spire";
   if(/오사카성/.test(n)) return "castle_jp";
   if(/남산서울타워|남산.*타워/.test(n)) return "towerhill";
   if(/루브르/.test(n)) return "pyramid";
@@ -786,15 +839,15 @@ function shapeOf(n,kind){
   if(/등대/.test(n)) return "lighthouse";
   if(/분수/.test(n)) return "fountain";
   if(/대교|새연교|다리|현수교|브릿지/.test(n)) return "bridge";
-  if(/크루즈|유람선|리버크루즈|바토무슈|잠수함/.test(n)) return "boat";
+  if(/크루즈|유람선|리버크루즈|바토무슈|잠수함|보트투어/.test(n)) return "boat";
   if(/물랑루즈|풍차/.test(n)) return "windmill";
   if(/팔각정|정자/.test(n)) return "pavilion";
   if(/폭포/.test(n)) return "waterfall";
-  if(/디즈니|유니버설|USJ|어드벤처|아쿠아|해유관|퓨로랜드|동물원|관람차|스파월드|카약|케이블카|캡슐|블루라인|스카이워크|승마|파크|파머스/.test(n)) return "fun";
+  if(/디즈니|유니버설|USJ|어드벤처|아쿠아|해유관|퓨로랜드|동물원|관람차|스파월드|카약|케이블카|캡슐|블루라인|스카이워크|승마|파크|파머스|사파리/.test(n)) return "fun";
   if(/타워|전망대|빌딩|츠텐카쿠|스카이덱/.test(n)) return "tower";
   if(/성$|팔레|가르니에|오페라|궁|궐|후원/.test(n)) return "castle";
   if(/사원|성지/.test(n)) return "temple";
-  if(/시장|상점가|요코초|무라|깡통|BIFF|다케시타|거리|골목|책방|아메리카무라|스크램블/.test(n)) return "market";
+  if(/시장|상점가|요코초|무라|깡통|BIFF|다케시타|거리|골목|책방|아메리카무라|스크램블|카오산|로드/.test(n)) return "market";
   if(/해수욕장|해변|해안|코지|우도|마라도|다대포|송정|광안리|해운대|협재|함덕|월정리|곽지/.test(n)) return "beach";
   if(/한라산|산방산|산$|오름|봉/.test(n)) return "mountain";
   if(/숲|정원|공원|교엔|카멜리아|힐$|비자림|사려니|한강|산책로|튈르리|뤽상부르|요요기|우에노|서울숲|나라 공원/.test(n)) return "park";
