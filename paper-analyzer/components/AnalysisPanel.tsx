@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SECTION_KEYS, SECTION_LABEL, type StoredAnalysis, type Verification } from "@/lib/ai/schema";
 import { resolveAll } from "@/lib/figures/resolve";
@@ -23,6 +24,7 @@ const BADGE: Record<Verification, { text: string; cls: string }> = {
 };
 
 export default function AnalysisPanel({ paperId, sensitive, initial, figures, ai }: Props) {
+  const router = useRouter();
   const [row, setRow] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,6 +40,7 @@ export default function AnalysisPanel({ paperId, sensitive, initial, figures, ai
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "분석하지 못했습니다.");
       setRow({ id: body.analysisId, createdAt: new Date().toISOString(), analysis: body.analysis });
+      router.refresh(); // the future-research panel below depends on the saved analysis
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

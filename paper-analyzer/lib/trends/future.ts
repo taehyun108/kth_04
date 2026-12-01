@@ -60,3 +60,5 @@ export type FutureReport = {
   model: string;
   notes: string[];
 };
+
+export const FUTURE_PROMPT_VERSION = "future-1";

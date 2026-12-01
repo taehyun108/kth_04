@@ -6,6 +6,8 @@ test.describe("records, categories, notes and settings", () => {
   test.setTimeout(150_000);
 
   test("organises papers: category, relevance, memo, search, filters, grouping and deletion", async ({ page, request }) => {
+    // earlier specs leave their papers behind; this one counts records, so start from an empty list
+    for (const p of (await (await request.get("/api/papers")).json()).papers as { id: string }[]) await request.delete(`/api/papers/${p.id}`);
     // two papers: a real one and the tiny fixture
     const small = await run(page, fixture("hello.pdf"), {}, 60_000);
     test.skip(!hasFixture("2505.04722.pdf"), "run npm run fetch:papers");

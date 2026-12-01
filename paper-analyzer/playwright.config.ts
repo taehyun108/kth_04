@@ -22,13 +22,16 @@ export default defineConfig({
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     { name: "e2e", testMatch: /.*\.spec\.ts/, dependencies: ["setup"] },
   ],
-  webServer: {
-    command: `npm run dev -- --port ${port}`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: false,
-    timeout: 120_000,
-    // Keep test data out of the real data/ folder.
-    // The mock model stands in for NVIDIA, so tests never call the network or need a key.
-    env: { PAPER_DATA_DIR: path.join(__dirname, ".e2e-data"), AI_PROVIDER: "mock" },
-  },
+  webServer: [
+    // A stand-in for OpenAlex, so tests never use the real service or its daily budget.
+    { command: "node tests/e2e/fake-openalex.mjs 3101", url: "http://localhost:3101/__health", reuseExistingServer: false, timeout: 30_000 },
+    {
+      command: `npm run dev -- --port ${port}`,
+      url: `http://localhost:${port}`,
+      reuseExistingServer: false,
+      timeout: 120_000,
+      // Keep test data out of the real data/ folder. The mock model and the fake OpenAlex stand in for the real services.
+      env: { PAPER_DATA_DIR: path.join(__dirname, ".e2e-data"), AI_PROVIDER: "mock", OPENALEX_BASE_URL: "http://localhost:3101" },
+    },
+  ],
 });

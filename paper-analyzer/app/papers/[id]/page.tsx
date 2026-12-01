@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
+import FuturePanel from "@/components/FuturePanel";
 import PaperControls from "@/components/PaperControls";
 import { latestAnalysis } from "@/lib/ai/analyze";
 import { getNote, listCategories } from "@/lib/records";
 import { aiConfig } from "@/lib/settings";
+import { latestFutureReport } from "@/lib/trends/store";
 import { listFigures } from "@/lib/storage/figures";
 import { getPaper, readPages } from "@/lib/storage/papers";
 
@@ -20,6 +22,7 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
   const analysis = latestAnalysis(id);
   const cfg = aiConfig();
   const note = getNote(id);
+  const future = latestFutureReport(id);
 
   return (
     <main>
@@ -49,6 +52,16 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
         initial={analysis ? { id: analysis.id, createdAt: analysis.createdAt, analysis: analysis.analysis } : null}
         figures={figures}
         ai={{ provider: cfg.provider, model: cfg.model, configured: cfg.configured, problem: cfg.problem, local: cfg.provider === "local" }}
+      />
+
+      <FuturePanel
+        key={`${future?.id ?? 0}-${analysis?.id ?? 0}`}
+        paperId={id}
+        hasAnalysis={!!analysis}
+        sensitive={paper.sensitive}
+        keywords={paper.keywords}
+        initial={future ? { createdAt: future.createdAt, report: future.report } : null}
+        aiConfigured={cfg.configured}
       />
 
       <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} />

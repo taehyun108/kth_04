@@ -29,6 +29,19 @@ const firstLine = (p: Parsed | undefined, minLen = 30) =>
 
 /** A deterministic stand-in for a real model: quotes lines that really exist in the prompt, so verification passes. */
 export function defaultMockResponder(messages: ChatMessage[], callIndex: number): string {
+  if (messages[0]?.content.includes("향후 연구 방향 제안")) {
+    const input = JSON.parse(messages.find((m) => m.role === "user")?.content ?? "{}") as { related?: { title: string }[] };
+    const first = input.related?.[0]?.title;
+    return JSON.stringify({
+      suggestions: [
+        { title: "논문이 밝힌 한계를 다른 조건에서 확인", rationale: "모의 제안입니다. 논문의 한계에서 이어집니다.", basis: ["stated", "trend"] },
+        { title: "과거 연구와 결합한 후속 실험", rationale: "모의 제안입니다.", basis: ["history"] },
+      ],
+      history: first
+        ? { themes: ["모의 주제"], suggestion: `${first}와 이어서 확장하는 연구를 해 볼 수 있습니다.` }
+        : { themes: [], suggestion: "아직 비교할 과거 기록이 부족합니다." },
+    });
+  }
   const scenario = process.env.AI_MOCK_SCENARIO ?? "good";
   if (scenario === "bad-json" && callIndex === 0) return "죄송합니다. 다음은 요약입니다: (JSON 아님)";
 

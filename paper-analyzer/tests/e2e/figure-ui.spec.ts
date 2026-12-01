@@ -14,9 +14,11 @@ test.describe("figure gallery and editor", () => {
     await expect(page.getByTestId("figure-count")).toHaveText("(8개)");
     const cards = page.locator('[data-testid^="figure-fig-"], [data-testid^="figure-tab-"]');
     await expect(cards).toHaveCount(8);
+    await page.getByTestId("figure-fig-02").scrollIntoViewIfNeeded(); // images are lazy: they have no size until they come near the viewport
     await expect(page.getByTestId("figure-fig-02").locator("img")).toBeVisible();
     // every image really loaded
     for (const img of await page.locator('[data-testid^="figure-"] img').all()) {
+      await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 20)).toBe(true);
     }
 
