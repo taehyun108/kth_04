@@ -37,6 +37,9 @@ yarn-error.log*
 # app data (DB, original PDFs, cropped figures)
 /data/
 
+# test papers downloaded from arXiv (licenses do not allow redistribution)
+/fixtures/papers/
+
 # vercel
 .vercel
 
