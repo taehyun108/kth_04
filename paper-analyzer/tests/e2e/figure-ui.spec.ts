@@ -69,6 +69,8 @@ test.describe("figure gallery and editor", () => {
     await expect(page.getByTestId("figure-man-1")).toHaveCount(1);
     const after = (await (await request.get(`/api/papers/${id}/figures`)).json()).figures.find((f: { id: string }) => f.id === "fig-02");
     expect(after.w).toBeCloseTo(edited.w, 0);
+    // The same PDF is uploaded by other specs and would inherit these manual edits; remove the paper.
+    await request.delete(`/api/papers/${id}`);
   });
 
   test("the paper page shows the saved text and rejects unknown ids", async ({ page, request }) => {

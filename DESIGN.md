@@ -175,6 +175,8 @@ tags(id, name) / paper_tags(paper_id, tag_id)
 notes(paper_id, relevant, memo, updated_at)
 trend_cache(query, from_year, to_year, result_json, fetched_at)
 egress_log(id, at, destination, kind, paper_id, bytes, allowed, reason)
+figure_descriptions(paper_id, figure_id, image_sha256, text_ko, model, created_at)   -- 7단계, 그림이 바뀌면 "오래됨"으로 표시
+paper_embeddings(paper_id, model, text_sha256, vector_json, created_at)   -- 7단계, 비민감 논문만
 ```
 
 삭제는 논문 단위로 DB 행, PDF, 그림 파일을 함께 지운다. 삭제한 논문은 이후 제안에 쓰이지 않는다.

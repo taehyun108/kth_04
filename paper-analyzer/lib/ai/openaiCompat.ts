@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { EgressBlockedError, egressFetch } from "@/lib/egress";
 import type { AiProviderId } from "@/lib/settings";
-import { AiError, type AiProvider, type ChatReply, type ChatRequest } from "./provider";
+import { AiError, type AiProvider, type ChatMessage, type ChatReply, type ChatRequest } from "./provider";
 
 const RETRY_DELAYS_MS = [1500, 4000, 10000];
 
@@ -28,7 +28,7 @@ export class OpenAiCompatProvider implements AiProvider {
     for (let attempt = 0; ; attempt++) {
       try {
         const res = await client.chat.completions.create(
-          { model: this.model, messages: req.messages, temperature: req.temperature ?? 0.2, max_tokens: req.maxTokens ?? 8000 },
+          { model: req.model ?? this.model, messages: req.messages.map(toWire), temperature: req.temperature ?? 0.2, max_tokens: req.maxTokens ?? 8000 },
           { signal: req.signal },
         );
         const text = res.choices[0]?.message?.content ?? "";
@@ -49,6 +49,11 @@ export class OpenAiCompatProvider implements AiProvider {
       }
     }
   }
+}
+
+function toWire(m: ChatMessage): OpenAI.Chat.Completions.ChatCompletionMessageParam {
+  if (m.role !== "user" || !m.images?.length) return { role: m.role, content: m.content } as OpenAI.Chat.Completions.ChatCompletionMessageParam;
+  return { role: "user", content: [{ type: "text", text: m.content }, ...m.images.map((url) => ({ type: "image_url" as const, image_url: { url } }))] };
 }
 
 function findBlocked(err: unknown): EgressBlockedError | null {

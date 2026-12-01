@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
+import { describedFigures } from "@/lib/figures/describe";
 import FuturePanel from "@/components/FuturePanel";
 import PaperControls from "@/components/PaperControls";
 import { latestAnalysis } from "@/lib/ai/analyze";
@@ -23,6 +24,7 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
   const cfg = aiConfig();
   const note = getNote(id);
   const future = latestFutureReport(id);
+  const descriptions = await describedFigures(id);
 
   return (
     <main>
@@ -64,7 +66,7 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
         aiConfigured={cfg.configured}
       />
 
-      <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} />
+      <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} initialDescriptions={descriptions} visionOn={cfg.visionModel !== ""} sensitive={paper.sensitive} />
 
       <section aria-labelledby="text-h">
         <h2 id="text-h">읽은 본문</h2>

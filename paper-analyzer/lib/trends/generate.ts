@@ -6,6 +6,8 @@ import { EgressBlockedError } from "@/lib/egress";
 import { getPaper } from "@/lib/storage/papers";
 import { getSetting } from "@/lib/settings";
 import { futureModelSchema, type FutureReport, type TrendResult } from "./future";
+import type { Embedder } from "@/lib/ai/embed";
+import { similarityMap } from "./embeddings";
 import { relatedPapers } from "./history";
 import { fetchTrends, TrendError } from "./openalex";
 
@@ -34,7 +36,7 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s
 
 const running = new Set<string>();
 
-export type FutureOptions = { keywords?: string[]; provider?: AiProvider; years?: number; forceTrends?: boolean; sleep?: (ms: number) => Promise<void> };
+export type FutureOptions = { keywords?: string[]; provider?: AiProvider; embedder?: Embedder | null; years?: number; forceTrends?: boolean; sleep?: (ms: number) => Promise<void> };
 
 /**
  * Builds the four-part "future research" report for an analysed paper: what the paper says itself, publication
@@ -71,7 +73,13 @@ export async function generateFuture(paperId: string, opts: FutureOptions = {}):
     }
 
     // Part 4 input: earlier papers (never sensitive ones)
-    const related = relatedPapers(paperId, { limit: 5 });
+    let similarity: Map<string, number> | undefined;
+    try {
+      similarity = (await similarityMap(paperId, { embedder: opts.embedder })) ?? undefined;
+    } catch {
+      notes.push("의미 기반 유사도 계산에 실패해 키워드 일치만으로 과거 논문을 찾았습니다.");
+    }
+    const related = relatedPapers(paperId, { limit: 5, similarity });
     const summaries = new Map<string, string>();
     for (const r of related) {
       const a = (getDb().prepare("SELECT result_json FROM analyses WHERE paper_id = ? ORDER BY id DESC LIMIT 1").get(r.paperId) as { result_json: string } | undefined)?.result_json;

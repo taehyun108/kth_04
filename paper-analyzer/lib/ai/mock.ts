@@ -29,6 +29,7 @@ const firstLine = (p: Parsed | undefined, minLen = 30) =>
 
 /** A deterministic stand-in for a real model: quotes lines that really exist in the prompt, so verification passes. */
 export function defaultMockResponder(messages: ChatMessage[], callIndex: number): string {
+  if (messages.some((m) => m.images?.length)) return "모의 그림 설명입니다. 축과 범례를 읽고 보이는 내용만 적었습니다.";
   if (messages[0]?.content.includes("향후 연구 방향 제안")) {
     const input = JSON.parse(messages.find((m) => m.role === "user")?.content ?? "{}") as { related?: { title: string }[] };
     const first = input.related?.[0]?.title;

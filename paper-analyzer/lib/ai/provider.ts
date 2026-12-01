@@ -2,12 +2,14 @@ import { aiConfig, type AiConfig, type AiProviderId } from "@/lib/settings";
 import { MockProvider } from "./mock";
 import { OpenAiCompatProvider } from "./openaiCompat";
 
-export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+export type ChatMessage = { role: "system" | "user" | "assistant"; content: string; /** PNG data URLs shown to a vision model. */ images?: string[] };
 
 export type ChatRequest = {
   messages: ChatMessage[];
   temperature?: number;
   maxTokens?: number;
+  /** Use this model instead of the default one (for pictures). */
+  model?: string;
   /** Papers whose content is in the messages. The egress door uses this to refuse sensitive ones. */
   paperIds: string[];
   signal?: AbortSignal;

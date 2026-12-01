@@ -248,3 +248,58 @@ describe("generateFuture", () => {
     await first;
   });
 });
+
+describe("embedding similarity (optional)", () => {
+  const stub = (calls: { texts: string[]; ids: string[] }[]) => ({
+    model: "embed-x",
+    local: false,
+    async embed(texts: string[], ids: string[]) {
+      calls.push({ texts, ids });
+      return texts.map((t) => (t.includes("Paper 1") || t.includes("Paper 2") ? [1, 0] : [0, 1]));
+    },
+  });
+
+  it("is off without an embedder, and finds a related paper that shares no keyword when one is given", async () => {
+    const me = await analysed(1, ["alpha topic"]);
+    const close = await analysed(2, ["zzz unrelated words"]);
+    const far = await analysed(3, ["qqq other words"]);
+    expect(relatedPapers(me).map((r) => r.paperId)).toEqual([]);
+    const { similarityMap } = await import("@/lib/trends/embeddings");
+    expect(await similarityMap(me, { embedder: null })).toBeNull();
+    const calls: { texts: string[]; ids: string[] }[] = [];
+    const sim = (await similarityMap(me, { embedder: stub(calls) }))!;
+    expect(sim.get(close)).toBeCloseTo(1);
+    expect(sim.get(far)).toBeCloseTo(0);
+    expect(relatedPapers(me, { similarity: sim }).map((r) => r.paperId)).toEqual([close]);
+    // vectors are cached: asking again sends nothing
+    await similarityMap(me, { embedder: stub(calls) });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("never embeds a sensitive paper, and returns nothing for one", async () => {
+    const me = await analysed(1, ["alpha topic"]);
+    const hidden = await analysed(2, ["beta"]);
+    getDb().prepare("UPDATE papers SET sensitive = 1 WHERE id = ?").run(hidden);
+    const calls: { texts: string[]; ids: string[] }[] = [];
+    const { similarityMap } = await import("@/lib/trends/embeddings");
+    await similarityMap(me, { embedder: stub(calls) });
+    expect(calls.flatMap((c) => c.ids)).not.toContain(hidden);
+    expect(await similarityMap(hidden, { embedder: stub(calls) })).toBeNull();
+  });
+
+  it("feeds generateFuture, and a failing embedder only adds a note", async () => {
+    trendFetchOk();
+    const me = await analysed(1, ["alpha topic"]);
+    const close = await analysed(2, ["zzz unrelated words"]);
+    const ok = await generateFuture(me, { provider: new MockProvider("m"), embedder: stub([]), sleep: async () => {} });
+    expect(ok.report.history.related.map((r) => r.paperId)).toEqual([close]);
+    const bad = { model: "x", local: false, embed: async () => { throw new Error("down"); } };
+    const r = await generateFuture(me, { provider: new MockProvider("m"), embedder: bad, sleep: async () => {} });
+    expect(r.report.history.related).toEqual([]);
+    expect(r.report.notes.some((n) => n.includes("유사도"))).toBe(true);
+  });
+});
+
+function trendFetchOk() {
+  fetchMock.mockImplementation(async (u: unknown) => (String(u).includes("group_by") ? group([[2026, 7]]) : works()));
+}

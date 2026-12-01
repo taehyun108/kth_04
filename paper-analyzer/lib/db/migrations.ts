@@ -90,4 +90,26 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 2: AI descriptions of figures (optional feature, off until a vision model is chosen). Tied to the image by hash.
+  `
+  CREATE TABLE figure_descriptions (
+    paper_id TEXT NOT NULL REFERENCES papers(id) ON DELETE CASCADE,
+    figure_id TEXT NOT NULL,
+    image_sha256 TEXT NOT NULL,
+    text_ko TEXT NOT NULL,
+    model TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (paper_id, figure_id)
+  );
+  `,
+  // 3: embeddings of analysed, non-sensitive papers (optional feature, off until an embedding model is chosen)
+  `
+  CREATE TABLE paper_embeddings (
+    paper_id TEXT PRIMARY KEY REFERENCES papers(id) ON DELETE CASCADE,
+    model TEXT NOT NULL,
+    text_sha256 TEXT NOT NULL,
+    vector_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  `,
 ];

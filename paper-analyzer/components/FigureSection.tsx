@@ -8,12 +8,15 @@ import type { FigureRecord } from "@/lib/storage/figures";
 import FigureEditor from "./FigureEditor";
 import styles from "./FigureSection.module.css";
 
-type Props = { paperId: string; pageCount: number; initialFigures: FigureRecord[] };
+type Description = { figureId: string; text: string; model: string; stale: boolean };
+type Props = { paperId: string; pageCount: number; initialFigures: FigureRecord[]; initialDescriptions: Description[]; visionOn: boolean; sensitive: boolean };
 
-export default function FigureSection({ paperId, pageCount, initialFigures }: Props) {
+export default function FigureSection({ paperId, pageCount, initialFigures, initialDescriptions, visionOn, sensitive }: Props) {
   const [figures, setFigures] = useState(initialFigures);
   const [version, setVersion] = useState(0); // busts the image cache after an edit
   const [editing, setEditing] = useState<FigureRecord | "new" | null>(null);
+  const [descs, setDescs] = useState(() => new Map(initialDescriptions.map((d) => [d.figureId, d])));
+  const [describing, setDescribing] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const pdf = useRef<Promise<ArrayBuffer> | null>(null);
@@ -58,6 +61,21 @@ export default function FigureSection({ paperId, pageCount, initialFigures }: Pr
     const res = await fetch(`/api/papers/${paperId}/figures/${f.id}`, { method: "DELETE" });
     if (!res.ok) setError("지우지 못했습니다.");
     else await reload();
+  }
+
+  async function describe(f: FigureRecord) {
+    setDescribing(f.id);
+    setError("");
+    try {
+      const res = await fetch(`/api/papers/${paperId}/figures/${f.id}/describe`, { method: "POST" });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "그림을 해석하지 못했습니다.");
+      setDescs((m) => new Map(m).set(f.id, body.description));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setDescribing("");
+    }
   }
 
   const label = (k: FigureRecord["kind"]) => (k === "figure" ? "그림" : "표");
@@ -105,10 +123,20 @@ export default function FigureSection({ paperId, pageCount, initialFigures }: Pr
               {f.source === "manual" && <span className={styles.manual}>수정함</span>}
             </div>
             {f.caption && <p className={styles.caption}>{f.caption}</p>}
+            {descs.get(f.id) && (
+              <p className={styles.caption} data-testid={`desc-${f.id}`} data-stale={descs.get(f.id)!.stale}>
+                <strong>AI 해석</strong> (그림을 보고 AI가 만든 설명이라 틀릴 수 있습니다{descs.get(f.id)!.stale ? " · 그림이 바뀌어 다시 만들어야 합니다" : ""}) {descs.get(f.id)!.text}
+              </p>
+            )}
             <div className={styles.buttons}>
               <button type="button" onClick={() => setEditing(f)} data-testid={`edit-${f.id}`}>
                 영역 수정
               </button>
+              {visionOn && !sensitive && (
+                <button type="button" onClick={() => describe(f)} disabled={!!describing} data-testid={`describe-${f.id}`}>
+                  {describing === f.id ? "해석 중..." : descs.get(f.id) ? "다시 해석" : "그림 해석"}
+                </button>
+              )}
               <button type="button" className={styles.danger} onClick={() => remove(f)} data-testid={`delete-${f.id}`}>
                 지우기
               </button>
