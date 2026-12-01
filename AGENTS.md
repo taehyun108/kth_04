@@ -29,6 +29,7 @@ npm run lint
 npm run typecheck
 npm test             # 단위·통합
 npm run test:e2e     # Playwright (컨테이너: PW_CHROMIUM_PATH=/opt/pw-browsers/chromium)
+npm run fetch:papers # 시험용 논문 내려받기 + 해시 검증 (컨테이너: NODE_USE_ENV_PROXY=1)
 ```
 
 존재하지 않는 스크립트를 있는 것처럼 실행하지 않는다. 실패하면 출력을 그대로 보고한다.

@@ -24,6 +24,7 @@
 - `npx skills add`로 스킬 설치는 된다(GitHub 접근 가능).
 - 컨테이너는 임시이므로 작업은 커밋하고 `claude/compassionate-dijkstra-p802aw` 브랜치에 푸시한다. 다른 브랜치로 푸시하지 않는다. 사용자가 요청하지 않으면 PR을 만들지 않는다.
 - Playwright와 Chromium이 미리 설치되어 있다. 다시 설치하지 않는다. E2E는 `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e`로 돌린다.
+- 환경 `논문분석`의 네트워크 허용 목록에 `arxiv.org`, `export.arxiv.org`를 추가했다(사용자 승인, 2026-12-01). Node의 `fetch`는 프록시를 쓰지 않으므로 컨테이너에서는 `NODE_USE_ENV_PROXY=1`을 붙인다 (예: `NODE_USE_ENV_PROXY=1 npm run fetch:papers`). 일반 PC에서는 필요 없다.
 
 ## 커밋
 
