@@ -23,7 +23,7 @@
 - 이 세션은 클라우드 컨테이너다. skills.sh는 네트워크 정책으로 막혀 있어 `npx skills find`가 동작하지 않는다. 스킬 검색은 웹 검색으로 한다.
 - `npx skills add`로 스킬 설치는 된다(GitHub 접근 가능).
 - 컨테이너는 임시이므로 작업은 커밋하고 `claude/compassionate-dijkstra-p802aw` 브랜치에 푸시한다. 다른 브랜치로 푸시하지 않는다. 사용자가 요청하지 않으면 PR을 만들지 않는다.
-- Playwright와 Chromium이 미리 설치되어 있다. 다시 설치하지 않는다.
+- Playwright와 Chromium이 미리 설치되어 있다. 다시 설치하지 않는다. E2E는 `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e`로 돌린다.
 
 ## 커밋
 

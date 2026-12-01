@@ -13,14 +13,23 @@
 - [ ] 키는 GitHub에 올리지 않고 내 PC에만 둔다. 두 키를 `paper-analyzer/.env.local`에 넣는다 (`NVIDIA_API_KEY=...`, `OPENALEX_API_KEY=...`). 채팅에 붙여 넣지 않는다.
 - [ ] 시험용 논문 PDF 준비: 영어 2편, 중국어 2편, 한국어 2편, 스캔본 1편 이상 (공개된 논문만)
 
-## 0단계 — 뼈대와 저장소 정리
+## 0단계 — 뼈대와 저장소 정리 (완료 2026-12-01)
 
-- [ ] `paper-analyzer/`에 Next.js(TypeScript) 생성, `engines.node >=22`
-- [ ] 저장소 루트 `.gitignore` 작성: `.env*`(단 `.env.example` 제외), `data/`, `node_modules/`, `.next/`
-- [ ] `.env.example` 작성 (키 이름만, 값 없음)
-- [ ] 의존성 설치 후 버전 고정 (DESIGN.md 3절 표)
-- [ ] 스크립트: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`
+- [x] `paper-analyzer/`에 Next.js(TypeScript) 생성, `engines.node >=22`
+- [x] 저장소 루트 `.gitignore` 작성: `.env*`(단 `.env.example` 제외), `data/`, `node_modules/`, `.next/`
+- [x] `.env.example` 작성 (키 이름만, 값 없음)
+- [x] 의존성 설치 후 버전 고정 (DESIGN.md 3절 표)
+- [x] 스크립트: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`
 - 완료 조건: `npm run dev`로 빈 화면이 뜨고 lint·typecheck가 통과한다. pdfjs-dist 6.x가 Next 16에서 번들되는지 여기서 확인한다(미확인 사항 3).
+- **결과 (컨테이너, Node 22.23.5)**: lint 통과 · typecheck 통과 · 단위 테스트 1개 통과(better-sqlite3 로드·저장) · `next build` 통과 · Playwright E2E 1개 통과(브라우저에서 pdf.js가 `fixtures/hello.pdf`의 텍스트를 읽음). 미확인 사항 3은 해결됐다.
+- **계획과 달라진 점**:
+  - scaffold 기본값인 `cacheComponents`·`partialPrefetching`을 껐다. DB를 읽는 개인용 앱에는 Suspense 경계 요구가 복잡함만 더한다(Next 문서 확인).
+  - `next/font/google`을 뺐다(빌드 때 외부 폰트 서버 의존). 시스템 폰트를 쓴다.
+  - `@types/node`를 20 → 22로 올렸다(vitest 5가 22 이상 요구, 앱도 Node 22 이상 전제).
+  - `typecheck`는 `next typegen`을 먼저 실행한다(`LayoutProps` 타입이 생성물이라 빌드 전에는 없음).
+  - scaffold가 만든 `paper-analyzer/AGENTS.md`(Next 문서를 먼저 읽으라는 안내)는 `next dev`가 다시 만드는 파일이라 유지한다.
+  - `paper-analyzer/.gitignore`의 `.env*` 규칙이 `.env.example`까지 막아서 `!.env.example`을 추가했다.
+  - `/dev/pdf-check`는 임시 확인용 페이지다. 1단계의 실제 업로드로 대체한다.
 
 ## 1단계 — PDF 읽기와 OCR
 
@@ -29,6 +38,7 @@
 - [ ] 글자가 거의 없는 쪽 판별 후 tesseract.js OCR (kor, eng, chi_sim, chi_tra, 로컬 언어 패키지 사용)
 - [ ] 언어 감지
 - [ ] 원본 PDF와 추출 텍스트를 `data/`에 저장
+- [ ] tesseract 워커·언어 데이터(kor, eng, chi_sim, chi_tra, 합계 약 70MB)를 브라우저가 받을 수 있게 제공: `node_modules` → `public/vendor/` 복사 스크립트, 복사본은 git 제외
 - 완료 조건: 시험 PDF 7편 모두에서 쪽별 텍스트가 나온다. 스캔본에서 한국어·중국어 글자가 읽힌다. 처리 시간을 기록한다.
 
 ## 2단계 — 그림·표 검출과 표시
@@ -101,3 +111,4 @@
 
 - 2026-12-01: 설계 인터뷰 완료, 문서 4종(AGENTS, CLAUDE, DESIGN, PLAN) 작성. 구현 시작 전.
 - 2026-12-01: 출판된 논문만 쓰기로 해 "공개/민감 선택 강제"를 "민감 스위치(기본 꺼짐)"로 단순화. 키는 Private 저장소에도 올리지 않고 PC `.env.local`에만 두기로 함.
+- 2026-12-01: 0단계 완료. lint·typecheck·단위·빌드·E2E 통과, pdf.js의 Next 16 번들링 확인. 다음은 1단계(PDF 읽기와 OCR).

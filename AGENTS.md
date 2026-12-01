@@ -6,20 +6,21 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 
 논문 PDF를 올리면 초록·서론·실험방법·측정방법·결과·향후 연구를 한국어로 만들어 주는 개인용 웹 앱(Paper Lens, 가칭)이다. 설계는 `DESIGN.md`, 단계별 계획은 `PLAN.md`에 있다. 작업 전에 두 문서를 먼저 읽는다.
 
-현재 상태: 설계만 있고 코드는 없다. 앱 코드는 `paper-analyzer/`에 만든다.
+현재 상태: 0단계 완료(뼈대, 빈 화면, PDF 읽기 확인용 임시 페이지 `/dev/pdf-check`). `PLAN.md` 1단계부터 진행한다. 앱 코드는 `paper-analyzer/`에 있다.
 
 ## 저장소 주의
 
 - 루트의 `index.html`, `PLANNING.md`는 이 앱과 **무관한** 여행 플래너(별도 프로젝트)다. 수정하거나 삭제하지 않는다.
 - 이 앱의 작업은 `paper-analyzer/` 안에서만 한다. 문서 4종(`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PLAN.md`)은 루트에 있다.
 - `.agents/skills/`는 설치된 스킬이다. 내용을 고치지 않는다.
+- `paper-analyzer/AGENTS.md`는 Next.js가 만들고 `next dev`가 다시 만드는 파일이다. 지우지 않는다.
 
 ## 기술 스택 (확정, 버전은 설치 시 고정)
 
 Next.js(TypeScript, App Router), React, pdfjs-dist, tesseract.js, better-sqlite3, openai SDK(NVIDIA 엔드포인트), docx, zod. Node 22 이상.
 `mupdf`는 AGPL이라 쓰지 않는다.
 
-## 명령 (`paper-analyzer/`에서, 0단계가 끝나면 유효)
+## 명령 (`paper-analyzer/`에서)
 
 ```bash
 npm install
@@ -27,7 +28,7 @@ npm run dev          # 개발 서버
 npm run lint
 npm run typecheck
 npm test             # 단위·통합
-npm run test:e2e     # Playwright
+npm run test:e2e     # Playwright (컨테이너: PW_CHROMIUM_PATH=/opt/pw-browsers/chromium)
 ```
 
 존재하지 않는 스크립트를 있는 것처럼 실행하지 않는다. 실패하면 출력을 그대로 보고한다.
@@ -46,6 +47,7 @@ npm run test:e2e     # Playwright
 
 - TypeScript strict. `any`를 피하고 외부 입력(AI 응답, API 응답)은 zod로 검증한다.
 - React·Next.js 코드는 `.agents/skills/vercel-react-best-practices`를 따른다.
+- Next.js 16은 이전 버전과 다른 점이 있다. 코드를 쓰기 전에 `paper-analyzer/node_modules/next/dist/docs/`의 관련 문서를 읽는다. pdf.js처럼 브라우저 전역에 의존하는 모듈은 클라이언트에서 동적 `import()`로 불러온다.
 - 변경은 작게, 단계(`PLAN.md`)별로 한다. 단계의 완료 조건을 통과하기 전에 다음 단계로 넘어가지 않는다.
 - 새 의존성은 라이선스를 확인하고(`npm view <pkg> license`) `DESIGN.md` 표에 추가한다.
 

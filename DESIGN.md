@@ -71,13 +71,16 @@
 ### 패키지 (`npm view`, 2026-12-01 최신)
 | 용도 | 패키지 | 버전 | 라이선스 |
 |------|--------|------|----------|
-| 웹 | next / react | 16.4.6 / 19.3.1 | (Node ≥ 20.9) |
+| 웹 | next / react | 16.4.6 / 19.3.0 (설치됨) | (Node ≥ 20.9) |
 | PDF | pdfjs-dist | 6.5.438 | Apache-2.0 |
 | OCR | tesseract.js | 7.0.0 | Apache-2.0 |
 | OCR 언어 | @tesseract.js-data/kor, eng, chi_sim, chi_tra | 1.0.0 | MIT |
 | DB | better-sqlite3 | 13.2.0 | MIT (Node ≥ 22 필요) |
 | AI 호출 | openai (SDK, baseURL만 NVIDIA로) | 7.66.0 | |
 | Word 내보내기 | docx | 9.16.2 | MIT |
+| 검증 | zod | 4.6.7 | |
+| 테스트 | vitest / @playwright/test | 5.1.2 / 1.65.1 | |
+| 타입 | @types/node | 22.x (vitest 5가 22 이상 요구) | |
 
 - **mupdf는 쓰지 않는다** (AGPL-3.0). pdfjs-dist를 쓴다.
 - **Node 22 이상 필요**(better-sqlite3). 사용자 PC의 Node 버전은 확인하지 못했다.
@@ -86,7 +89,7 @@
 ### 확인하지 못한 것 (구현 중 시험)
 1. 각 후보 모델의 한국어·중국어 요약 품질, 무료 키로 실제 호출 가능한지.
 2. 그림·표 자동 잘라내기의 정확도 (논문 서식이 제각각이라 휴리스틱이 틀릴 수 있다).
-3. pdfjs-dist 6.x와 Next.js 16(Turbopack)의 번들링 호환.
+3. (해결됨 2026-12-01) pdfjs-dist 6.5.438은 Next.js 16.4.6에서 번들되고, 브라우저에서 PDF 텍스트를 읽는다(Playwright E2E 통과).
 4. NVIDIA의 현재 실제 분당 한도.
 5. 한국어·중국어 임베딩 품질.
 6. OpenAlex 최근 연도 논문 수는 색인 지연으로 적게 나올 수 있다 (화면에 주의 문구 표시).
@@ -104,7 +107,8 @@
 ```
 
 - PDF 렌더링·OCR·그림 자르기는 **브라우저에서** 한다(pdf.js는 canvas가 필요하고, 서버에 네이티브 의존성을 늘리지 않으려는 선택). 서버는 저장과 외부 호출만 한다.
-- 서버에서 네이티브 모듈은 better-sqlite3 하나뿐이다.
+- 서버에서 네이티브 모듈은 better-sqlite3 하나뿐이다(`serverExternalPackages`로 번들 제외).
+- Next의 `cacheComponents`·`partialPrefetching`은 끈다. DB를 읽는 개인용 앱이라 Suspense 경계 요구가 복잡함만 더한다.
 - 외부로 나가는 모든 호출은 `lib/egress`를 거친다. 이 모듈이 민감 표시 논문을 차단하고, 보낸 내용의 종류·크기를 로컬 로그에 남긴다.
 
 ### 폴더 (계획)
