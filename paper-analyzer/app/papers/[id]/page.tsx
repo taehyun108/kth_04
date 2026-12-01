@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
+import PaperControls from "@/components/PaperControls";
 import { latestAnalysis } from "@/lib/ai/analyze";
+import { getNote, listCategories } from "@/lib/records";
 import { aiConfig } from "@/lib/settings";
 import { listFigures } from "@/lib/storage/figures";
 import { getPaper, readPages } from "@/lib/storage/papers";
@@ -17,6 +19,7 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
   const figures = listFigures(id);
   const analysis = latestAnalysis(id);
   const cfg = aiConfig();
+  const note = getNote(id);
 
   return (
     <main>
@@ -28,6 +31,17 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
         {paper.fileName} · {paper.pageCount}쪽 · {paper.ocrPages > 0 ? `OCR ${paper.ocrPages}쪽` : "글자 계층"}
         {paper.sensitive ? " · 미발표·민감 자료" : ""}
       </p>
+
+      <PaperControls
+        key={`${paper.updatedAt}`}
+        paperId={id}
+        categories={listCategories()}
+        categoryId={paper.categoryId}
+        relevant={note.relevant}
+        memo={note.memo}
+        sensitive={paper.sensitive}
+        proposal={analysis?.analysis.meta.category.proposal ?? null}
+      />
 
       <AnalysisPanel
         paperId={id}

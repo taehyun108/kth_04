@@ -1,6 +1,7 @@
 import { getDb, nowIso } from "@/lib/db";
 import { readPages } from "@/lib/storage/papers";
 import { getPaper } from "@/lib/storage/papers";
+import { applyAnalysisCategory } from "@/lib/records";
 import { extractJson } from "./json";
 import { buildMessages, feedbackInvalid, feedbackQuotes, PROMPT_VERSION } from "./prompt";
 import { AiError, createProvider, type AiProvider, type ChatMessage } from "./provider";
@@ -158,7 +159,9 @@ export async function analyzePaper(paperId: string, opts: AnalyzeOptions = {}): 
         notes,
       },
     };
-    return { analysisId: saveAnalysis(paperId, analysis), analysis };
+    const analysisId = saveAnalysis(paperId, analysis);
+    applyAnalysisCategory(paperId, analysis.meta.category.choice);
+    return { analysisId, analysis };
   } finally {
     running.delete(paperId);
   }
