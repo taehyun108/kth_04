@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
+import FloatingChat from "@/components/FloatingChat";
 import { describedFigures } from "@/lib/figures/describe";
 import FuturePanel from "@/components/FuturePanel";
 import PageTexts from "@/components/PageTexts";
@@ -70,6 +71,15 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
       <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} initialDescriptions={descriptions} visionOn={cfg.visionModel !== ""} sensitive={paper.sensitive} />
 
       {pages && <PageTexts paperId={id} pages={pages} />}
+
+      <FloatingChat
+        paperId={id}
+        sensitive={paper.sensitive}
+        hasText={!!pages?.some((p) => p.charCount > 0)}
+        aiConfigured={cfg.configured}
+        aiProblem={cfg.problem}
+        local={cfg.provider === "local"}
+      />
     </main>
   );
 }
