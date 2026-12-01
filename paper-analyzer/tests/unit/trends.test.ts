@@ -108,6 +108,21 @@ describe("OpenAlex client", () => {
     await expect(fetchTrends([], { years: 3 })).rejects.toBeInstanceOf(TrendError);
   });
 
+  it("sends the two queries of a keyword together and at most two keywords at a time", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    fetchMock.mockImplementation(async (u: unknown) => {
+      peak = Math.max(peak, ++inFlight);
+      await new Promise((r) => setTimeout(r, 15));
+      inFlight--;
+      return String(u).includes("group_by") ? group([[2026, 1]]) : works();
+    });
+    const r = await fetchTrends(["k1 x", "k2 x", "k3 x", "k4 x", "k5 x"], { years: 1, sleep: noSleep });
+    expect(r.keywords.map((k) => k.keyword)).toEqual(["k1 x", "k2 x", "k3 x", "k4 x", "k5 x"]); // input order kept
+    expect(peak).toBe(4);
+    expect(fetchMock).toHaveBeenCalledTimes(10);
+  });
+
   it("limits to five keywords", async () => {
     fetchMock.mockImplementation(async (u: unknown) => (String(u).includes("group_by") ? group([]) : works()));
     const r = await fetchTrends(["a1x", "b2x", "c3x", "d4x", "e5x", "f6x", "g7x"], { years: 1, sleep: noSleep });

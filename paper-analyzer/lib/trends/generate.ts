@@ -82,8 +82,12 @@ export async function generateFuture(paperId: string, opts: FutureOptions = {}):
     const related = relatedPapers(paperId, { limit: 5, similarity });
     const summaries = new Map<string, string>();
     for (const r of related) {
-      const a = (getDb().prepare("SELECT result_json FROM analyses WHERE paper_id = ? ORDER BY id DESC LIMIT 1").get(r.paperId) as { result_json: string } | undefined)?.result_json;
-      if (a) summaries.set(r.paperId, clip(JSON.parse(a).sections.abstract.text_ko as string, 300));
+      const a = (
+        getDb().prepare("SELECT json_extract(result_json, '$.sections.abstract.text_ko') AS abstract FROM analyses WHERE paper_id = ? ORDER BY id DESC LIMIT 1").get(r.paperId) as
+          | { abstract: string | null }
+          | undefined
+      )?.abstract;
+      if (a) summaries.set(r.paperId, clip(a, 300));
     }
 
     const input = {

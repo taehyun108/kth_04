@@ -78,6 +78,11 @@ test.describe("figure gallery and editor", () => {
     await page.goto(`/papers/${id}`);
     await expect(page.getByTestId("paper-title")).toContainText("hello.pdf");
     await expect(page.getByTestId("no-figures")).toBeVisible();
+    // the page text is not part of the page itself; it is fetched when a page is opened
+    expect(await (await request.get(`/papers/${id}`)).text()).not.toContain("(글자가 없습니다)");
+    await page.waitForLoadState("networkidle");
+    await page.getByTestId("page-text-1").locator("summary").click();
+    await expect(page.getByTestId("page-text-1").locator("pre")).toContainText("Hello");
     expect((await request.get("/papers/ffffffffffffffffffffffff")).status()).toBe(404);
     expect((await request.get("/api/papers/not-an-id/pdf")).status()).toBe(404);
     expect((await request.get(`/api/papers/${id}/figures/..%2F..%2Fx/image`)).status()).toBe(404);

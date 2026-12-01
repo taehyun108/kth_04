@@ -1,3 +1,4 @@
+import { allSettledOrThrow, mapLimit } from "@/lib/async";
 import { getDb, nowIso } from "@/lib/db";
 import { egressFetch, openAlexBase } from "@/lib/egress";
 import type { TrendKeyword, TrendResult } from "./future";
@@ -6,6 +7,7 @@ export class TrendError extends Error {}
 
 const CACHE_MS = 7 * 24 * 3600 * 1000;
 const RETRY_MS = [1000, 3000, 8000];
+const KEYWORD_CONCURRENCY = 2;
 
 export function yearRange(years: number, now: Date = new Date()): { from: number; to: number } {
   const to = now.getUTCFullYear();
@@ -48,16 +50,13 @@ export async function fetchKeywordTrend(keyword: string, from: number, to: numbe
   const phrase = `"${cleanKeyword(keyword)}"`;
   const filter = `from_publication_date:${from}-01-01,to_publication_date:${to}-12-31`;
 
-  const counts = (await get("works", { search: phrase, filter, group_by: "publication_year" }, ctx, sleep)) as GroupBy;
+  // The yearly counts and the most cited works are independent, so both requests go out together.
+  const [counts, works] = (await allSettledOrThrow([
+    get("works", { search: phrase, filter, group_by: "publication_year" }, ctx, sleep),
+    get("works", { search: phrase, filter, sort: "cited_by_count:desc", per_page: "5", select: "id,doi,display_name,publication_year,cited_by_count,primary_location" }, ctx, sleep),
+  ])) as [GroupBy, Works];
   const byYear = new Map((counts.group_by ?? []).map((g) => [Number(g.key), g.count]));
   const perYear = Array.from({ length: to - from + 1 }, (_, i) => ({ year: from + i, count: byYear.get(from + i) ?? 0 }));
-
-  const works = (await get(
-    "works",
-    { search: phrase, filter, sort: "cited_by_count:desc", per_page: "5", select: "id,doi,display_name,publication_year,cited_by_count,primary_location" },
-    ctx,
-    sleep,
-  )) as Works;
   const topWorks = (works.results ?? []).slice(0, 5).map((w) => ({
     title: w.display_name ?? w.title ?? "(제목 없음)",
     year: w.publication_year ?? null,
@@ -91,14 +90,11 @@ export async function fetchTrends(
   const now = (opts.now ?? new Date()).getTime();
 
   let allCached = true;
-  const out: TrendKeyword[] = [];
-  for (const kw of list) {
+  // Two keywords at a time (four requests in flight at most), well under OpenAlex's per-second limit; results keep the input order.
+  const out = await mapLimit(list, KEYWORD_CONCURRENCY, async (kw): Promise<TrendKeyword> => {
     const key = kw.toLowerCase();
     const hit = db.prepare("SELECT result_json, fetched_at FROM trend_cache WHERE query = ? AND from_year = ? AND to_year = ?").get(key, from, to) as CacheRow | undefined;
-    if (hit && !opts.force && now - Date.parse(hit.fetched_at) < CACHE_MS) {
-      out.push(JSON.parse(hit.result_json) as TrendKeyword);
-      continue;
-    }
+    if (hit && !opts.force && now - Date.parse(hit.fetched_at) < CACHE_MS) return JSON.parse(hit.result_json) as TrendKeyword;
     allCached = false;
     const fresh = await fetchKeywordTrend(kw, from, to, ctx, opts.sleep);
     db.prepare("INSERT INTO trend_cache (query, from_year, to_year, result_json, fetched_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(query, from_year, to_year) DO UPDATE SET result_json = excluded.result_json, fetched_at = excluded.fetched_at").run(
@@ -108,7 +104,7 @@ export async function fetchTrends(
       JSON.stringify(fresh),
       nowIso(),
     );
-    out.push(fresh);
-  }
+    return fresh;
+  });
   return { fromYear: from, toYear: to, keywords: out, fetchedAt: nowIso(), source: "openalex", fromCache: allCached };
 }

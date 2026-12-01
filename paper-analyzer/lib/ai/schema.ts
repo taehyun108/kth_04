@@ -1,16 +1,7 @@
 import { z } from "zod";
+import type { SectionKey, Verification } from "./sections";
 
-export const SECTION_KEYS = ["abstract", "intro", "method", "measure", "result", "future"] as const;
-export type SectionKey = (typeof SECTION_KEYS)[number];
-
-export const SECTION_LABEL: Record<SectionKey, string> = {
-  abstract: "초록",
-  intro: "서론",
-  method: "실험방법",
-  measure: "측정방법",
-  result: "결과",
-  future: "향후 연구",
-};
+export { SECTION_KEYS, SECTION_LABEL, type SectionKey, type Verification } from "./sections";
 
 const evidenceSchema = z.object({
   page: z.number().int().min(1).max(5000),
@@ -46,7 +37,6 @@ export const modelOutputSchema = z.object({
 });
 export type ModelOutput = z.infer<typeof modelOutputSchema>;
 
-export type Verification = "verified" | "partial" | "unverified" | "none";
 
 export type CheckedEvidence = { page: number; quote: string; verified: boolean; corrected: boolean; ocr: boolean };
 export type CheckedSection = {

@@ -112,4 +112,8 @@ export const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL
   );
   `,
+  // 4: the paper screen asks for the latest future report of a paper
+  `
+  CREATE INDEX future_reports_paper ON future_reports(paper_id, id);
+  `,
 ];

@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { cropCandidates, figuresToForm } from "@/lib/figures/browser/crop";
 import { detectFigures } from "@/lib/figures/detect";
+import { figureImageUrl } from "@/lib/figures/url";
 import type { Extraction } from "@/lib/pdf/schema";
 import type { FigureRecord } from "@/lib/storage/figures";
 import FigureEditor from "./FigureEditor";
@@ -13,7 +14,6 @@ type Props = { paperId: string; pageCount: number; initialFigures: FigureRecord[
 
 export default function FigureSection({ paperId, pageCount, initialFigures, initialDescriptions, visionOn, sensitive }: Props) {
   const [figures, setFigures] = useState(initialFigures);
-  const [version, setVersion] = useState(0); // busts the image cache after an edit
   const [editing, setEditing] = useState<FigureRecord | "new" | null>(null);
   const [descs, setDescs] = useState(() => new Map(initialDescriptions.map((d) => [d.figureId, d])));
   const [describing, setDescribing] = useState("");
@@ -32,8 +32,7 @@ export default function FigureSection({ paperId, pageCount, initialFigures, init
 
   async function reload() {
     const res = await fetch(`/api/papers/${paperId}/figures`, { cache: "no-store" });
-    setFigures((await res.json()).figures);
-    setVersion((v) => v + 1);
+    setFigures((await res.json()).figures); // edited crops have a new rectangle, hence a new image URL
   }
 
   async function redetect() {
@@ -114,7 +113,7 @@ export default function FigureSection({ paperId, pageCount, initialFigures, init
         {figures.map((f) => (
           <li key={f.id} className={styles.card} data-testid={`figure-${f.id}`} data-source={f.source} data-page={f.page}>
             {/* eslint-disable-next-line @next/next/no-img-element -- crops are local files, not optimisable assets */}
-            <img src={`/api/papers/${paperId}/figures/${f.id}/image?v=${version}`} alt={`${f.label} (${f.page}쪽)`} loading="lazy" />
+            <img src={figureImageUrl(paperId, f)} alt={`${f.label} (${f.page}쪽)`} loading="lazy" />
             <div className={styles.meta}>
               <strong>{f.label}</strong>
               <span className={styles.tag}>

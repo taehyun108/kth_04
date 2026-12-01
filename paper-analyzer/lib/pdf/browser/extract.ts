@@ -31,6 +31,15 @@ const PROBE_LANGS = ["kor", "eng", "chi_sim"];
 const MAX_OCR_PIXELS = 4000; // longest side of the rendered page image
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/**
+ * How many Tesseract workers to run. Each reads one page at a time on one core and holds its own copy of the
+ * language data, so use about half the cores, at most three.
+ */
+function ocrWorkerCount(): number {
+  const cores = typeof navigator === "undefined" ? 2 : navigator.hardwareConcurrency || 2;
+  return Math.max(1, Math.min(3, Math.floor(cores / 2)));
+}
+
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
 }
@@ -69,7 +78,7 @@ export async function extractPdf(
   signal?.addEventListener("abort", () => void task.destroy(), { once: true });
   const doc = await task.promise;
   const pageCount = doc.numPages;
-  let engine: OcrEngine | undefined;
+  const engines: OcrEngine[] = [];
 
   try {
     const pages: PageResult[] = [];
@@ -87,15 +96,15 @@ export async function extractPdf(
     if (targets.length > 0) {
       throwIfAborted(signal);
       const auto = opts.ocrLang === "auto";
-      let locked = !auto;
-      const startLangs = auto ? PROBE_LANGS : opts.ocrLang.split("+");
+      let langs = auto ? PROBE_LANGS : opts.ocrLang.split("+");
       report({ phase: "ocr", pageCount, ocrTotal: targets.length, message: "OCR 엔진을 준비하는 중" });
-      engine = await createOcrEngine(startLangs);
+      const first = await createOcrEngine(langs);
+      engines.push(first);
+      report({ phase: "ocr", pageCount, ocrDone: 0, ocrTotal: targets.length, message: `OCR 중 (0/${targets.length}쪽 완료)` });
 
       let done = 0;
-      for (const n of targets) {
-        throwIfAborted(signal);
-        report({ phase: "ocr", page: n, pageCount, ocrDone: done, ocrTotal: targets.length, message: `OCR 중 (${n}쪽, ${done + 1}/${targets.length})` });
+      /** Recognises one page and keeps the result if it beats the text layer. Returns the script it found. */
+      const ocrPage = async (engine: OcrEngine, n: number) => {
         const t1 = performance.now();
         const page = await doc.getPage(n);
         const { canvas, scale } = await renderForOcr(page, dpi);
@@ -104,7 +113,6 @@ export async function extractPdf(
         canvas.width = canvas.height = 0; // free the bitmap
         throwIfAborted(signal);
 
-        const usedLangs = engine.langs.join("+");
         const script = detectScript(r.text);
         const text = r.text.trim();
         const existing = pages[n - 1];
@@ -118,24 +126,67 @@ export async function extractPdf(
             script,
             boxes: r.lines.map((l) => ({ str: l.str, x: round1(l.x / scale), y: round1(l.y / scale), w: round1(l.w / scale), h: round1(l.h / scale) })),
             ms: existing.ms + Math.round(performance.now() - t1),
-            ocrLang: usedLangs,
+            ocrLang: engine.langs.join("+"),
             ocrConfidence: Math.max(0, Math.min(100, Math.round(r.confidence))),
           };
         }
-
-        // Auto mode: after the first page with a recognisable script, switch to the best two-pack set.
-        if (!locked && (script === "ko" || script === "zh" || script === "en")) {
-          await engine.setLangs(ocrLangsFor(script));
-          locked = true;
-        }
         done++;
-        report({ phase: "ocr", page: n, pageCount, ocrDone: done, ocrTotal: targets.length, message: `OCR 완료 (${done}/${targets.length})` });
+        report({ phase: "ocr", page: n, pageCount, ocrDone: done, ocrTotal: targets.length, message: `OCR 중 (${done}/${targets.length}쪽 완료)` });
+        return script;
+      };
+
+      const queue = [...targets];
+      // Auto mode: read pages one at a time with all candidate languages until one shows its script, then keep
+      // the best two-pack set for the rest.
+      while (auto && queue.length > 0) {
+        throwIfAborted(signal);
+        const script = await ocrPage(first, queue.shift()!);
+        if (script === "ko" || script === "zh" || script === "en") {
+          langs = ocrLangsFor(script);
+          await first.setLangs(langs);
+          break;
+        }
       }
+
+      // The remaining pages are shared by several Tesseract workers (one page each at a time). Extra workers
+      // start in the background while the first one keeps reading; one that fails to start is simply not used.
+      let next = 0;
+      let stop = false;
+      const lane = async (engine: OcrEngine) => {
+        try {
+          while (!stop && next < queue.length) {
+            throwIfAborted(signal);
+            await ocrPage(engine, queue[next++]);
+          }
+        } catch (err) {
+          stop = true;
+          throw err;
+        }
+      };
+      const extra = Math.max(0, Math.min(ocrWorkerCount() - 1, queue.length - 1));
+      const lanes = [
+        lane(first),
+        ...Array.from({ length: extra }, () =>
+          createOcrEngine(langs).then(
+            (engine) => {
+              engines.push(engine);
+              return stop || next >= queue.length ? undefined : lane(engine);
+            },
+            () => undefined,
+          ),
+        ),
+      ];
+      const failed = (await Promise.allSettled(lanes)).find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (failed) throw failed.reason;
     }
 
     return { fileName, sensitive, pageCount, pages, totalMs: Math.round(performance.now() - t0) };
+  } catch (err) {
+    // Cancelling destroys the PDF task, so a page being rendered at that moment fails with pdf.js's own error.
+    throwIfAborted(signal);
+    throw err;
   } finally {
-    await engine?.terminate();
+    await Promise.all(engines.map((e) => e.terminate()));
     await task.destroy();
   }
 }

@@ -12,6 +12,15 @@ test.describe("optional features (mock model)", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("figure-fig-01")).toBeVisible();
     await expect(page.getByTestId("describe-fig-01")).toHaveCount(0); // off by default
+
+    // one URL per crop: the browser may keep it, because an edited crop gets a new URL
+    const figs = (await (await request.get(`/api/papers/${id}/figures`)).json()).figures as { id: string; page: number; x: number; y: number; w: number; h: number }[];
+    const f1 = figs.find((f) => f.id === "fig-01")!;
+    const url = `/api/papers/${id}/figures/fig-01/image?v=${f1.page}_${f1.x}_${f1.y}_${f1.w}_${f1.h}`;
+    await expect(page.getByTestId("figure-fig-01").locator("img")).toHaveAttribute("src", url);
+    expect((await request.get(url)).headers()["cache-control"]).toContain("immutable");
+    expect((await request.get(`/api/papers/${id}/figures/fig-01/image`)).headers()["cache-control"]).toBe("no-store");
+    expect((await request.get(`/api/papers/${id}/figures/fig-01/image?v=1_2_3_4_5`)).headers()["cache-control"]).toBe("no-store");
     expect((await request.post(`/api/papers/${id}/figures/fig-01/describe`)).status()).toBe(409);
 
     try {
@@ -27,6 +36,7 @@ test.describe("optional features (mock model)", () => {
 
       await request.patch(`/api/papers/${id}`, { data: { sensitive: true } });
       expect((await request.post(`/api/papers/${id}/figures/fig-01/describe`)).status()).toBe(403);
+      expect((await request.get(url)).headers()["cache-control"]).toBe("no-store"); // sensitive papers are never cached
       await page.reload();
       await expect(page.getByTestId("describe-fig-01")).toHaveCount(0);
     } finally {

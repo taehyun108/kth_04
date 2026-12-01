@@ -53,6 +53,11 @@ function checkPng(buf: Buffer) {
   if (!buf.subarray(0, 8).equals(PNG_MAGIC)) throw new FigureError("image must be a PNG");
 }
 
+export function getFigure(paperId: string, id: string): FigureRecord | null {
+  const row = getDb().prepare("SELECT * FROM figures WHERE paper_id = ? AND id = ?").get(paperId, id) as Row | undefined;
+  return row ? toRecord(row) : null;
+}
+
 export function listFigures(paperId: string): FigureRecord[] {
   const rows = getDb().prepare("SELECT * FROM figures WHERE paper_id = ? ORDER BY page, y, id").all(paperId) as Row[];
   return rows.map(toRecord);

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SECTION_KEYS, SECTION_LABEL, type StoredAnalysis, type Verification } from "@/lib/ai/schema";
+import type { StoredAnalysis } from "@/lib/ai/schema";
+import { SECTION_KEYS, SECTION_LABEL, type Verification } from "@/lib/ai/sections";
 import { resolveAll } from "@/lib/figures/resolve";
+import { figureImageUrl } from "@/lib/figures/url";
 import type { FigureRecord } from "@/lib/storage/figures";
 import styles from "./AnalysisPanel.module.css";
 
@@ -141,9 +143,9 @@ export default function AnalysisPanel({ paperId, sensitive, initial, figures, ai
                   <div className={styles.figures} data-testid={`figures-${key}`}>
                     {linked.map((f) => (
                       <figure key={f.id}>
-                        <a href={`/api/papers/${paperId}/figures/${f.id}/image`} target="_blank" rel="noreferrer">
+                        <a href={figureImageUrl(paperId, f)} target="_blank" rel="noreferrer">
                           {/* eslint-disable-next-line @next/next/no-img-element -- local crop */}
-                          <img src={`/api/papers/${paperId}/figures/${f.id}/image`} alt={`${f.label} (${f.page}쪽)`} loading="lazy" />
+                          <img src={figureImageUrl(paperId, f)} alt={`${f.label} (${f.page}쪽)`} loading="lazy" />
                         </a>
                         <figcaption>
                           <strong>{f.label}</strong> · {f.page}쪽{f.caption ? ` · ${f.caption.slice(0, 120)}` : ""}

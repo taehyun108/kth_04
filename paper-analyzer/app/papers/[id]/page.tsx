@@ -4,13 +4,14 @@ import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
 import { describedFigures } from "@/lib/figures/describe";
 import FuturePanel from "@/components/FuturePanel";
+import PageTexts from "@/components/PageTexts";
 import PaperControls from "@/components/PaperControls";
 import { latestAnalysis } from "@/lib/ai/analyze";
 import { getNote, listCategories } from "@/lib/records";
 import { aiConfig } from "@/lib/settings";
 import { latestFutureReport } from "@/lib/trends/store";
 import { listFigures } from "@/lib/storage/figures";
-import { getPaper, readPages } from "@/lib/storage/papers";
+import { getPaper, readPageSummaries } from "@/lib/storage/papers";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,13 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
   const { id } = await params;
   const paper = getPaper(id);
   if (!paper) notFound();
-  const pages = await readPages(id);
+  // The two file reads run together; the rest are quick database lookups.
+  const [pages, descriptions] = await Promise.all([readPageSummaries(id), describedFigures(id)]);
   const figures = listFigures(id);
   const analysis = latestAnalysis(id);
   const cfg = aiConfig();
   const note = getNote(id);
   const future = latestFutureReport(id);
-  const descriptions = await describedFigures(id);
 
   return (
     <main>
@@ -68,17 +69,7 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
 
       <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} initialDescriptions={descriptions} visionOn={cfg.visionModel !== ""} sensitive={paper.sensitive} />
 
-      <section aria-labelledby="text-h">
-        <h2 id="text-h">읽은 본문</h2>
-        {pages?.pages.map((p) => (
-          <details key={p.page} data-testid={`page-text-${p.page}`}>
-            <summary>
-              {p.page}쪽 · {p.source === "ocr" ? `OCR (신뢰도 ${p.ocrConfidence ?? "?"}%)` : "글자 계층"} · {p.charCount.toLocaleString()}자
-            </summary>
-            <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{p.text || "(글자가 없습니다)"}</pre>
-          </details>
-        ))}
-      </section>
+      {pages && <PageTexts paperId={id} pages={pages} />}
     </main>
   );
 }

@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getDb, nowIso } from "@/lib/db";
-import { extractionSchema, type Extraction } from "@/lib/pdf/schema";
+import { z } from "zod";
+import { extractionSchema, pageResultSchema, type Extraction } from "@/lib/pdf/schema";
 import { dataDir, isPaperId, paperDir } from "./paths";
 
 export { dataDir } from "./paths";
@@ -145,14 +146,39 @@ export async function listPapers(): Promise<PaperMeta[]> {
   return rows.map(rowToMeta);
 }
 
-export async function readPages(id: string): Promise<Extraction | null> {
+async function readPagesFile(id: string): Promise<unknown> {
   if (!isPaperId(id)) return null;
   try {
-    const parsed = extractionSchema.safeParse(JSON.parse(await readFile(path.join(paperDir(id), "pages.json"), "utf8")));
-    return parsed.success ? parsed.data : null;
+    return JSON.parse(await readFile(path.join(paperDir(id), "pages.json"), "utf8"));
   } catch {
     return null;
   }
+}
+
+export async function readPages(id: string): Promise<Extraction | null> {
+  const raw = await readPagesFile(id);
+  const parsed = raw === null ? null : extractionSchema.safeParse(raw);
+  return parsed?.success ? parsed.data : null;
+}
+
+// The file was fully checked when it was saved. These lighter views skip the text positions (most of the file),
+// so validating them is cheap and the paper screen does not carry them.
+const summariesSchema = z.object({ pages: z.array(pageResultSchema.pick({ page: true, source: true, charCount: true, ocrConfidence: true })) });
+const textsSchema = z.object({ pages: z.array(pageResultSchema.pick({ page: true, text: true })) });
+export type PageSummary = z.infer<typeof summariesSchema>["pages"][number];
+
+/** How each page was read (text layer or OCR, confidence, length), without the text itself. */
+export async function readPageSummaries(id: string): Promise<PageSummary[] | null> {
+  const raw = await readPagesFile(id);
+  const parsed = raw === null ? null : summariesSchema.safeParse(raw);
+  return parsed?.success ? parsed.data.pages : null;
+}
+
+/** The text of every page, without positions. */
+export async function readPageTexts(id: string): Promise<{ page: number; text: string }[] | null> {
+  const raw = await readPagesFile(id);
+  const parsed = raw === null ? null : textsSchema.safeParse(raw);
+  return parsed?.success ? parsed.data.pages : null;
 }
 
 export function pdfPath(id: string): string {

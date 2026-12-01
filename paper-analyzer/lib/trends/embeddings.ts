@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { cosine, createEmbedder, type Embedder } from "@/lib/ai/embed";
 import { getDb, nowIso } from "@/lib/db";
 
-type Row = { id: string; title: string | null; keywords: string; result_json: string };
+type Row = { id: string; title: string | null; keywords: string; abstract: string | null };
 
 /** What gets embedded: title, keywords and the abstract summary. Never the full text. */
-const textOf = (r: Row) => `${r.title ?? ""}\n${(JSON.parse(r.keywords) as string[]).join(", ")}\n${(JSON.parse(r.result_json) as { sections: { abstract: { text_ko: string } } }).sections.abstract.text_ko}`.slice(0, 2000);
+const textOf = (r: Row) => `${r.title ?? ""}\n${(JSON.parse(r.keywords) as string[]).join(", ")}\n${r.abstract ?? ""}`.slice(0, 2000);
 
 /**
  * Cosine similarity between a paper and the other analysed, non-sensitive papers (id -> 0..1).
@@ -17,7 +17,8 @@ export async function similarityMap(paperId: string, opts: { embedder?: Embedder
   const db = getDb();
   const rows = db
     .prepare(
-      `SELECT p.id, p.title, p.keywords, a.result_json FROM papers p
+      // Only the abstract is taken out of each stored analysis (SQLite reads the JSON; the rest is not parsed here).
+      `SELECT p.id, p.title, p.keywords, json_extract(a.result_json, '$.sections.abstract.text_ko') AS abstract FROM papers p
        JOIN analyses a ON a.id = (SELECT MAX(id) FROM analyses WHERE paper_id = p.id)
        WHERE p.sensitive = 0`,
     )
@@ -26,10 +27,13 @@ export async function similarityMap(paperId: string, opts: { embedder?: Embedder
 
   const vectors = new Map<string, number[]>();
   const missing: { row: Row; text: string; sha: string }[] = [];
+  const cached = new Map(
+    (db.prepare("SELECT paper_id, model, text_sha256, vector_json FROM paper_embeddings").all() as { paper_id: string; model: string; text_sha256: string; vector_json: string }[]).map((c) => [c.paper_id, c]),
+  );
   for (const r of rows) {
     const text = textOf(r);
     const sha = createHash("sha256").update(text).digest("hex");
-    const hit = db.prepare("SELECT model, text_sha256, vector_json FROM paper_embeddings WHERE paper_id = ?").get(r.id) as { model: string; text_sha256: string; vector_json: string } | undefined;
+    const hit = cached.get(r.id);
     if (hit && hit.model === embedder.model && hit.text_sha256 === sha) vectors.set(r.id, JSON.parse(hit.vector_json) as number[]);
     else missing.push({ row: r, text, sha });
   }

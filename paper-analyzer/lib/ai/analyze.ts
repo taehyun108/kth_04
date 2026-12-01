@@ -201,27 +201,25 @@ export type StoredAnalysisRow = {
   analysis: StoredAnalysis;
 };
 
+type AnalysisDbRow = { id: number; created_at: string; provider: string; model: string; prompt_version: string; result_json: string };
+
+const toStoredRow = (r: AnalysisDbRow): StoredAnalysisRow => ({
+  id: r.id,
+  createdAt: r.created_at,
+  provider: r.provider,
+  model: r.model,
+  promptVersion: r.prompt_version,
+  analysis: JSON.parse(r.result_json) as StoredAnalysis,
+});
+
 export function listAnalyses(paperId: string): StoredAnalysisRow[] {
-  const rows = getDb().prepare("SELECT * FROM analyses WHERE paper_id = ? ORDER BY id DESC").all(paperId) as {
-    id: number;
-    created_at: string;
-    provider: string;
-    model: string;
-    prompt_version: string;
-    result_json: string;
-  }[];
-  return rows.map((r) => ({
-    id: r.id,
-    createdAt: r.created_at,
-    provider: r.provider,
-    model: r.model,
-    promptVersion: r.prompt_version,
-    analysis: JSON.parse(r.result_json) as StoredAnalysis,
-  }));
+  return (getDb().prepare("SELECT * FROM analyses WHERE paper_id = ? ORDER BY id DESC").all(paperId) as AnalysisDbRow[]).map(toStoredRow);
 }
 
+/** Only the newest row is read and parsed; earlier analyses can be large and are not needed here. */
 export function latestAnalysis(paperId: string): StoredAnalysisRow | null {
-  return listAnalyses(paperId)[0] ?? null;
+  const row = getDb().prepare("SELECT * FROM analyses WHERE paper_id = ? ORDER BY id DESC LIMIT 1").get(paperId) as AnalysisDbRow | undefined;
+  return row ? toStoredRow(row) : null;
 }
 
 export { AiError };
