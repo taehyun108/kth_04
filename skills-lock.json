@@ -28,6 +28,34 @@
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7"
+    },
+    "paper-summarizer": {
+      "source": "yash-kavaiya/research-scholar-agent-skills",
+      "commit": "9f9a15f9ee294b51b386739f6ed249d2f0a10522",
+      "sourceType": "github",
+      "skillPath": "skills/paper-summarizer/SKILL.md",
+      "computedHash": "cc9822c7911f54821dc33dadd358168bfafce3d3e66c4aa6acdcbe6d69d16bbb"
+    },
+    "paper-summary": {
+      "source": "duruii/skills",
+      "commit": "a8e9b4be92d96f42c3e5b83536159cfe01aba770",
+      "sourceType": "github",
+      "skillPath": "skills/paper-summary/SKILL.md",
+      "computedHash": "bb48b3998bb7ac7d3b2c8147b05a2ce4c60d8ad761bf27ffb07f7dee1305d5e9"
+    },
+    "pdf": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/pdf/SKILL.md",
+      "computedHash": "c9c58ce1e1c334d4beb50dfe97aee27aee1d074aed17b3aa1df03b8982028200"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
     }
   }
 }
