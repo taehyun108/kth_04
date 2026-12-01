@@ -37,6 +37,9 @@ yarn-error.log*
 # app data (DB, original PDFs, cropped figures)
 /data/
 
+# browser assets copied from node_modules by scripts/copy-vendor.mjs
+/public/vendor/
+
 # test papers downloaded from arXiv (licenses do not allow redistribution)
 /fixtures/papers/
 
@@ -46,3 +49,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# e2e test data
+/.e2e-data/

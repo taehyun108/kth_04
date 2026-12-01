@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Browser assets copied from node_modules, and e2e scratch data.
+    "public/vendor/**",
+    ".e2e-data/**",
   ]),
 ]);
 

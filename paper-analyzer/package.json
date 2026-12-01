@@ -11,7 +11,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "make:fixture": "node scripts/make-fixture.mjs",
-    "fetch:papers": "node scripts/fetch-papers.mjs"
+    "fetch:papers": "node scripts/fetch-papers.mjs",
+    "setup:vendor": "node scripts/copy-vendor.mjs",
+    "postinstall": "node scripts/copy-vendor.mjs",
+    "predev": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/chi_sim": "1.0.0",
