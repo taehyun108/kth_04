@@ -44,12 +44,32 @@ function looksLikeNames(line: string): boolean {
   return /[*†‡∗\d·,;]/.test(t) || words.length >= 4;
 }
 
+// Footnote on page 1: "Nicky Mol, J. Micah Prendergast, and Luka Peternel are with the Department of ..., (e-mail: ...)."
+const AFFILIATION_FOOTNOTE = /^\s*(?:\p{Lu}[\p{L}.'’-]*\.?[,\s]+(?:and\s+)?){2,8}(?:is|are) with\b/u;
+
 const CORRESPONDING = /corresponding author|correspondence to|교신\s*저자|通讯作者|通信作者/i;
 const isAuthorLine = (l: string) => AUTHORISH.test(l) || NAME_LIST.test(l) || looksLikeNames(l) || /[*†‡∗]/.test(l) || CORRESPONDING.test(l);
 // \b does not work next to Hangul or Han characters, so the CJK headings must stand alone on their line.
 const ABSTRACT_MARK = /^\s*(?:(?:abstract|summary)(?![A-Za-z])|(?:초\s*록|요\s*약|摘\s*要)\s*[:：.]?\s*$)/i;
 const REFERENCES = /^\s*(?:\d+[.\s]+)?(?:references?|bibliography|참고\s*문헌|参考文献|参考资料)\s*$/i;
 const BACK_MATTER = /^\s*(?:appendix|appendices|부\s*록|附\s*录)\b/i;
+
+/** Removes "Name, Name and Name are with the Department of ... (e-mail: ...)." sentences, which may run over several lines. */
+function dropAffiliationFootnotes(lines: string[]): { lines: string[]; removed: boolean } {
+  const out: string[] = [];
+  let removed = false;
+  let open = 0; // lines dropped so far in the sentence being skipped
+  for (const line of lines) {
+    if (open > 0 || AFFILIATION_FOOTNOTE.test(line)) {
+      removed = true;
+      const ended = /[.)]\s*$/.test(line) && !/\b(?:e-mail|email):?\s*$/i.test(line);
+      open = ended || open >= 7 ? 0 : open + 1;
+      continue;
+    }
+    out.push(line);
+  }
+  return { lines: out, removed };
+}
 
 function count(text: string, re: RegExp): number {
   return (text.match(re) ?? []).length;
@@ -71,6 +91,12 @@ export function sanitizePages(pages: Pick<PageResult, "page" | "text" | "source"
     report.orcids += count(p.text, ORCID);
     report.phones += count(p.text.replace(ORCID, ""), PHONE); // an ORCID iD looks like a phone number
     let lines = p.text.split("\n");
+
+    if (index === 0) {
+      const f = dropAffiliationFootnotes(lines);
+      lines = f.lines;
+      if (f.removed) report.authorBlockRemoved = true;
+    }
 
     // Author block: on page 1. It starts at the first line that looks like an affiliation or contact line (or at the
     // first blank line before an abstract heading) and grows upward over lines that look like author names or

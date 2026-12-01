@@ -94,6 +94,24 @@ describe("sanitizePages", () => {
     expect(b.pages[0].text).toContain("本文估计了");
   });
 
+  it("drops an author-affiliation footnote on page 1 but keeps ordinary sentences", () => {
+    const text = [
+      "A Title",
+      "Abstract",
+      "Participants are with the robot at all times, said the report.",
+      "Ann Example, Bob Sample, and Carl Test are with the",
+      "Department of Cognitive Robotics, Example University, 2628 CD Delft, The",
+      "Netherlands (e-mail:",
+      "a@example.org; b@example.org).",
+      "Dana Other is with the Lab of Things, Berlin.",
+      "The study continues here with more text.",
+    ].join("\n");
+    const out = sanitizePages([page(1, text)]).pages[0].text;
+    expect(out).not.toMatch(/Ann Example|Bob Sample|Carl Test|Dana Other|Cognitive Robotics/);
+    expect(out).toContain("Participants are with the robot at all times");
+    expect(out).toContain("The study continues here");
+  });
+
   it("recognises Korean and Chinese abstract headings, but not a sentence that starts with 요약", () => {
     const ko = ["한국어 논문 제목", "홍길동, 김철수", "서울대학교 물리학과", "초록", "본문 요약이 여기에 이어집니다."].join("\n");
     expect(sanitizePages([page(1, ko)]).pages[0].text).toContain("본문 요약이 여기에 이어집니다.");
