@@ -10,6 +10,7 @@ test.describe("figure gallery and editor", () => {
     const { id } = await run(page, fixture("2505.04722.pdf"), {}, 120_000);
     await page.getByTestId("open-paper").click();
     await expect(page).toHaveURL(new RegExp(`/papers/${id}$`));
+    await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("figure-count")).toHaveText("(8개)");
     const cards = page.locator('[data-testid^="figure-fig-"], [data-testid^="figure-tab-"]');
     await expect(cards).toHaveCount(8);

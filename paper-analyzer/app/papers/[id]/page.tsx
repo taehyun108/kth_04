@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AnalysisPanel from "@/components/AnalysisPanel";
 import FigureSection from "@/components/FigureSection";
+import { latestAnalysis } from "@/lib/ai/analyze";
+import { aiConfig } from "@/lib/settings";
 import { listFigures } from "@/lib/storage/figures";
 import { getPaper, readPages } from "@/lib/storage/papers";
 
@@ -12,6 +15,8 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
   if (!paper) notFound();
   const pages = await readPages(id);
   const figures = listFigures(id);
+  const analysis = latestAnalysis(id);
+  const cfg = aiConfig();
 
   return (
     <main>
@@ -23,6 +28,14 @@ export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
         {paper.fileName} · {paper.pageCount}쪽 · {paper.ocrPages > 0 ? `OCR ${paper.ocrPages}쪽` : "글자 계층"}
         {paper.sensitive ? " · 미발표·민감 자료" : ""}
       </p>
+
+      <AnalysisPanel
+        paperId={id}
+        sensitive={paper.sensitive}
+        initial={analysis ? { id: analysis.id, createdAt: analysis.createdAt, analysis: analysis.analysis } : null}
+        figures={figures}
+        ai={{ provider: cfg.provider, model: cfg.model, configured: cfg.configured, problem: cfg.problem, local: cfg.provider === "local" }}
+      />
 
       <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} />
 

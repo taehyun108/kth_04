@@ -28,6 +28,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     // Keep test data out of the real data/ folder.
-    env: { PAPER_DATA_DIR: path.join(__dirname, ".e2e-data") },
+    // The mock model stands in for NVIDIA, so tests never call the network or need a key.
+    env: { PAPER_DATA_DIR: path.join(__dirname, ".e2e-data"), AI_PROVIDER: "mock" },
   },
 });
