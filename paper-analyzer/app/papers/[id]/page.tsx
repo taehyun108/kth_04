@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import FigureSection from "@/components/FigureSection";
+import { listFigures } from "@/lib/storage/figures";
+import { getPaper, readPages } from "@/lib/storage/papers";
+
+export const dynamic = "force-dynamic";
+
+export default async function PaperPage({ params }: PageProps<"/papers/[id]">) {
+  const { id } = await params;
+  const paper = getPaper(id);
+  if (!paper) notFound();
+  const pages = await readPages(id);
+  const figures = listFigures(id);
+
+  return (
+    <main>
+      <p>
+        <Link href="/">← 새 논문 올리기</Link>
+      </p>
+      <h1 data-testid="paper-title">{paper.title ?? paper.fileName}</h1>
+      <p data-testid="paper-meta">
+        {paper.fileName} · {paper.pageCount}쪽 · {paper.ocrPages > 0 ? `OCR ${paper.ocrPages}쪽` : "글자 계층"}
+        {paper.sensitive ? " · 미발표·민감 자료" : ""}
+      </p>
+
+      <FigureSection paperId={id} pageCount={paper.pageCount} initialFigures={figures} />
+
+      <section aria-labelledby="text-h">
+        <h2 id="text-h">읽은 본문</h2>
+        {pages?.pages.map((p) => (
+          <details key={p.page} data-testid={`page-text-${p.page}`}>
+            <summary>
+              {p.page}쪽 · {p.source === "ocr" ? `OCR (신뢰도 ${p.ocrConfidence ?? "?"}%)` : "글자 계층"} · {p.charCount.toLocaleString()}자
+            </summary>
+            <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{p.text || "(글자가 없습니다)"}</pre>
+          </details>
+        ))}
+      </section>
+    </main>
+  );
+}

@@ -40,3 +40,16 @@ main {
 a {
   color: var(--accent);
 }
+
+.topnav {
+  display: flex;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.topnav a {
+  text-decoration: none;
+  font-weight: 600;
+}

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { POST, GET } from "@/app/api/papers/route";
 import type { Extraction } from "@/lib/pdf/schema";
 import { extractionSchema } from "@/lib/pdf/schema";
-import { listPapers, savePaper, InvalidPaperError } from "@/lib/storage/papers";
+import { closeAllDbs, getDb } from "@/lib/db";
+import { deletePaper, getPaper, listPapers, readPages, savePaper, InvalidPaperError } from "@/lib/storage/papers";
 
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n");
 
@@ -29,6 +30,7 @@ beforeEach(async () => {
   process.env.PAPER_DATA_DIR = dir;
 });
 afterEach(async () => {
+  closeAllDbs();
   delete process.env.PAPER_DATA_DIR;
   await rm(dir, { recursive: true, force: true });
 });
@@ -50,7 +52,7 @@ describe("extractionSchema", () => {
 });
 
 describe("savePaper", () => {
-  it("writes the original PDF, pages.json and meta.json under an id derived from the content", async () => {
+  it("writes the original PDF and pages.json under an id derived from the content, and records the paper", async () => {
     const r = await savePaper(PDF, extraction());
     expect(r.duplicate).toBe(false);
     expect(r.id).toMatch(/^[0-9a-f]{24}$/);
@@ -108,5 +110,39 @@ describe("POST /api/papers", () => {
     expect((await POST(request({ extraction: "{}" }))).status).toBe(400);
     expect((await POST(request({ pdf: new File([PDF], "p.pdf"), extraction: "not json" }))).status).toBe(400);
     expect((await POST(request({ pdf: new File(["<html>"], "p.pdf"), extraction: JSON.stringify(extraction()) }))).status).toBe(400);
+  });
+});
+
+describe("database", () => {
+  it("creates the schema once and records user_version", () => {
+    const db = getDb();
+    const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((t) => t.name);
+    for (const t of ["papers", "analyses", "figures", "notes", "categories", "egress_log", "trend_cache", "future_reports", "settings"]) {
+      expect(tables).toContain(t);
+    }
+    expect(db.pragma("user_version", { simple: true })).toBeGreaterThanOrEqual(1);
+    expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
+  });
+
+  it("deletes a paper with its rows and files", async () => {
+    const { id } = await savePaper(PDF, extraction());
+    const db = getDb();
+    db.prepare("INSERT INTO notes (paper_id, relevant, memo, updated_at) VALUES (?, 1, 'x', 'now')").run(id);
+    expect(await deletePaper(id)).toBe(true);
+    expect(getPaper(id)).toBeNull();
+    expect((db.prepare("SELECT COUNT(*) AS n FROM notes").get() as { n: number }).n).toBe(0);
+    await expect(stat(path.join(dir, "papers", id))).rejects.toThrow();
+    expect(await deletePaper(id)).toBe(false);
+  });
+
+  it("refuses ids that are not 24 hex characters", async () => {
+    expect(getPaper("../../etc")).toBeNull();
+    expect(await readPages("../x")).toBeNull();
+    expect(await deletePaper("../x")).toBe(false);
+  });
+
+  it("reads back what was saved", async () => {
+    const { id } = await savePaper(PDF, extraction());
+    expect((await readPages(id))?.pages).toHaveLength(2);
   });
 });

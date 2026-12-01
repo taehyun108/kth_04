@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { detectFigures } from "@/lib/figures/detect";
+import { cropCandidates, figuresToForm } from "@/lib/figures/browser/crop";
 import { extractPdf, type OcrLangChoice, type OcrMode, type Progress } from "@/lib/pdf/browser/extract";
 import type { Extraction, ScriptKind } from "@/lib/pdf/schema";
 import { summarizeScripts } from "@/lib/pdf/text";
 import styles from "./PaperUploader.module.css";
 
-type Status = "idle" | "running" | "saving" | "done" | "error";
+type Status = "idle" | "running" | "saving" | "figures" | "done" | "error";
+type FigureSummary = { figures: number; tables: number; skipped: number };
 type Saved = { id: string; duplicate: boolean };
 
 const SCRIPT_LABEL: Record<ScriptKind, string> = { ko: "한국어", zh: "중국어", en: "영어", other: "기타", none: "-" };
@@ -23,11 +26,13 @@ export default function PaperUploader() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<Extraction | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
+  const [figSummary, setFigSummary] = useState<FigureSummary | null>(null);
+  const [figMessage, setFigMessage] = useState("");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(1);
   const abortRef = useRef<AbortController | null>(null);
 
-  const busy = status === "running" || status === "saving";
+  const busy = status === "running" || status === "saving" || status === "figures";
 
   function pick(f: File | null) {
     setError("");
@@ -42,6 +47,7 @@ export default function PaperUploader() {
     setFile(f);
     setResult(null);
     setSaved(null);
+    setFigSummary(null);
     setStatus("idle");
   }
 
@@ -53,6 +59,7 @@ export default function PaperUploader() {
     setError("");
     setResult(null);
     setSaved(null);
+    setFigSummary(null);
     setProgress(null);
     try {
       const bytes = await file.arrayBuffer();
@@ -73,6 +80,22 @@ export default function PaperUploader() {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "저장하지 못했습니다.");
       setSaved({ id: body.id, duplicate: body.duplicate });
+
+      // Find figures and tables, crop them from the page images, and store them with the paper.
+      setStatus("figures");
+      setFigMessage("그림·표를 찾는 중");
+      const candidates = detectFigures(extraction.pages);
+      const report = await cropCandidates(bytes, candidates, {
+        signal: controller.signal,
+        onProgress: (done, total) => setFigMessage(`그림·표를 자르는 중 (${done}/${total})`),
+      });
+      const figRes = await fetch(`/api/papers/${body.id}/figures`, { method: "PUT", body: figuresToForm(report.figures) });
+      if (!figRes.ok) throw new Error((await figRes.json()).error ?? "그림·표를 저장하지 못했습니다.");
+      setFigSummary({
+        figures: report.figures.filter((f) => f.kind === "figure").length,
+        tables: report.figures.filter((f) => f.kind === "table").length,
+        skipped: report.skipped.length,
+      });
       setStatus("done");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
@@ -154,6 +177,12 @@ export default function PaperUploader() {
         </div>
       </div>
 
+      {status === "figures" && (
+        <div className={styles.progress} data-testid="progress">
+          <progress aria-label="그림·표 처리" />
+          <span>{figMessage}</span>
+        </div>
+      )}
       {status === "running" && progress && (
         <div className={styles.progress} data-testid="progress">
           <progress max={100} value={pct} aria-label="진행률" />
@@ -191,6 +220,15 @@ export default function PaperUploader() {
           {saved && (
             <p className={styles.ok} data-testid="saved">
               저장했습니다{saved.duplicate ? " (같은 PDF가 있어 읽기 결과만 갱신)" : ""} · ID <code data-testid="saved-id">{saved.id}</code>
+            </p>
+          )}
+          {figSummary && (
+            <p className={styles.ok} data-testid="figures-summary">
+              그림 {figSummary.figures}개, 표 {figSummary.tables}개를 찾았습니다
+              {figSummary.skipped > 0 ? ` (캡션은 있지만 그림을 찾지 못한 것 ${figSummary.skipped}개)` : ""} ·{" "}
+              <a href={`/papers/${saved?.id}`} data-testid="open-paper">
+                논문 열어서 확인·수정하기
+              </a>
             </p>
           )}
 

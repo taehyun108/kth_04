@@ -1,7 +1,7 @@
 import type { PDFPageProxy } from "pdfjs-dist";
-import type { TextItem } from "pdfjs-dist/types/src/display/api";
-import { type Extraction, type PageResult, type TextBox } from "../schema";
-import { composeText, countChars, detectScript, needsOcr, ocrBeatsTextLayer, ocrLangsFor } from "../text";
+import { type Extraction, type PageResult } from "../schema";
+import { readTextLayer } from "../textLayer";
+import { countChars, detectScript, needsOcr, ocrBeatsTextLayer, ocrLangsFor } from "../text";
 import { createOcrEngine, type OcrEngine } from "./ocr";
 import { loadPdfjs, PDFJS_ASSETS } from "./pdfjs";
 
@@ -33,41 +33,6 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
-}
-
-async function readTextLayer(page: PDFPageProxy, pageNumber: number): Promise<PageResult> {
-  const t0 = performance.now();
-  const viewport = page.getViewport({ scale: 1 });
-  const content = await page.getTextContent();
-  const items = content.items.filter((i): i is TextItem => "str" in i);
-
-  const boxes: TextBox[] = [];
-  for (const it of items) {
-    if (!it.str.trim()) continue;
-    const [, , , , e, f] = it.transform;
-    const [x1, y1] = viewport.convertToViewportPoint(e, f) as [number, number];
-    const [x2, y2] = viewport.convertToViewportPoint(e + it.width, f + it.height) as [number, number];
-    boxes.push({
-      str: it.str,
-      x: round1(Math.min(x1, x2)),
-      y: round1(Math.min(y1, y2)),
-      w: round1(Math.abs(x2 - x1)),
-      h: round1(Math.abs(y2 - y1)),
-    });
-  }
-
-  const text = composeText(items);
-  return {
-    page: pageNumber,
-    width: round1(viewport.width),
-    height: round1(viewport.height),
-    source: "text",
-    text,
-    charCount: countChars(text),
-    script: detectScript(text),
-    boxes,
-    ms: Math.round(performance.now() - t0),
-  };
 }
 
 async function renderForOcr(page: PDFPageProxy, dpi: number) {

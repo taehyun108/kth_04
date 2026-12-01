@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <nav className="topnav" aria-label="주요 메뉴">
+          <Link href="/">새 논문</Link>
+          <Link href="/papers">기록</Link>
+        </nav>
+        {children}
+      </body>
     </html>
   );
 }
