@@ -132,7 +132,7 @@ test.describe("scanned PDFs (OCR)", () => {
       const note = `${scan.out}: ${JSON.stringify(score)} conf=${conf}% totalMs=${saved.totalMs}`;
       console.log("OCR-RESULT", note);
       test.info().annotations.push({ type: "ocr", description: note });
-      expect(score.f1, note).toBeGreaterThan(0.5);
+      expect(score.f1, note).toBeGreaterThan(scan.minF1);
     });
   }
 

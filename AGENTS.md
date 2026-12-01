@@ -6,7 +6,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 
 논문 PDF를 올리면 초록·서론·실험방법·측정방법·결과·향후 연구를 한국어로 만들어 주는 개인용 웹 앱(Paper Lens, 가칭)이다. 설계는 `DESIGN.md`, 단계별 계획은 `PLAN.md`에 있다. 작업 전에 두 문서를 먼저 읽는다.
 
-현재 상태: 0단계 완료(뼈대, 빈 화면, PDF 읽기 확인용 임시 페이지 `/dev/pdf-check`). `PLAN.md` 1단계부터 진행한다. 앱 코드는 `paper-analyzer/`에 있다.
+현재 상태: 1단계 완료(PDF 업로드, 글자 계층 읽기, 스캔본 OCR, 로컬 저장). `PLAN.md` 2단계부터 진행한다. 앱 코드는 `paper-analyzer/`에 있다.
 
 ## 저장소 주의
 

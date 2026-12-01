@@ -27,7 +27,7 @@
 | Q7 | 결과물 | 화면 + Markdown·Word 다운로드 |
 | Q8 | 기술 스택 | Next.js(TypeScript) 단일 프로젝트 |
 | Q9 | 실행 | 로컬 실행, 키는 `.env.local` |
-| Q10/Q16 | OCR | tesseract.js (스킬 `pdf`의 OCR 방식), 글자 없는 쪽만, kor+eng+chi_sim+chi_tra |
+| Q10/Q16 | OCR | tesseract.js (스킬 `pdf`의 OCR 방식), 글자 없는 쪽만. 언어는 한 번에 2개 팩(kor+eng / chi_sim+eng / chi_tra+eng / eng). 자동 감지는 첫 쪽을 kor+eng+chi_sim으로 탐색한 뒤 고정(4개 동시 사용은 1.8배 느리고 정확도 이득이 없었다) |
 | Q11/Q12 | 연구 동향 | 학술 DB API, 최근 3년(화면에서 변경 가능) |
 | Q13/Q21 | 향후 연구 | 4부분으로 구성 (아래 6절) |
 | Q14/Q18/Q19 | 기록 저장 | SQLite 1파일. 결과·논문정보·본문 텍스트·원본 PDF·잘라낸 그림 보관 |
