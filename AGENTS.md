@@ -10,7 +10,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 
 ## 저장소 주의
 
-- 루트의 `index.html`, `PLANNING.md`는 이 앱과 **무관한** 여행 플래너(별도 프로젝트)다. 수정하거나 삭제하지 않는다.
+- 예전에 이 저장소 기본 브랜치에 있던 여행 플래너(`index.html`, `PLANNING.md`)는 사용자 요청(2026-12-02)으로 삭제했다. 이력(Git)에는 남아 있어 되돌릴 수 있다.
 - 이 앱의 작업은 `paper-analyzer/` 안에서만 한다. 문서 4종(`AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `PLAN.md`)은 루트에 있다.
 - `.agents/skills/`는 설치된 스킬이다. 내용을 고치지 않는다.
 - `paper-analyzer/AGENTS.md`는 Next.js가 만들고 `next dev`가 다시 만드는 파일이다. 지우지 않는다.
