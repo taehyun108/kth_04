@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { listRecords } from "@/lib/records";
+import { countPapers } from "@/lib/records";
 import styles from "./workspace.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default function PapersPage() {
-  const n = listRecords().length;
+  const n = countPapers();
   return (
     <div className={styles.empty} data-testid="workspace-empty">
       <h1>논문 작업 공간</h1>

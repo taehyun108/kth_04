@@ -32,8 +32,9 @@ type CatRow = { id: number; name: string; parent_id: number | null; count: numbe
 
 /** Every category in tree order (parents before their children, siblings by name), with its route and counts. */
 export function listCategories(): Category[] {
+  // One pass over the papers for all counts (a count per category would scan the papers once for each of them).
   const rows = getDb()
-    .prepare("SELECT c.id, c.name, c.parent_id, (SELECT COUNT(*) FROM papers p WHERE p.category_id = c.id) AS count FROM categories c")
+    .prepare("SELECT c.id, c.name, c.parent_id, COALESCE(n.count, 0) AS count FROM categories c LEFT JOIN (SELECT category_id, COUNT(*) AS count FROM papers WHERE category_id IS NOT NULL GROUP BY category_id) n ON n.category_id = c.id")
     .all() as CatRow[];
   const kids = new Map<number | null, CatRow[]>();
   for (const r of rows) kids.set(r.parent_id, [...(kids.get(r.parent_id) ?? []), r]);
@@ -188,6 +189,23 @@ export function setSensitive(paperId: string, sensitive: boolean): void {
   if (getDb().prepare("UPDATE papers SET sensitive = ?, updated_at = ? WHERE id = ?").run(sensitive ? 1 : 0, nowIso(), paperId).changes === 0) {
     throw new RecordError("논문을 찾지 못했습니다.", 404);
   }
+}
+
+/** What the left pane needs of each paper, and nothing more. */
+export type SidebarPaper = { id: string; title: string; categoryId: number | null; relevant: boolean; pageCount: number; year: number | null };
+
+export function listSidebarPapers(): SidebarPaper[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT p.id, COALESCE(p.title, p.file_name) AS title, p.category_id, COALESCE(n.relevant, 0) AS relevant, p.page_count, p.year
+       FROM papers p LEFT JOIN notes n ON n.paper_id = p.id ORDER BY p.updated_at DESC, p.id`,
+    )
+    .all() as { id: string; title: string; category_id: number | null; relevant: number; page_count: number; year: number | null }[];
+  return rows.map((r) => ({ id: r.id, title: r.title, categoryId: r.category_id, relevant: r.relevant === 1, pageCount: r.page_count, year: r.year }));
+}
+
+export function countPapers(): number {
+  return (getDb().prepare("SELECT COUNT(*) AS n FROM papers").get() as { n: number }).n;
 }
 
 export type RecordRow = ReturnType<typeof rowToMeta> & { categoryName: string | null; categoryPath: string | null; relevant: boolean; memo: string; analyzed: boolean };

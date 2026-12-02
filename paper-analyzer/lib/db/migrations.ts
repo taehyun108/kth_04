@@ -131,4 +131,9 @@ export const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX categories_sibling_name ON categories(COALESCE(parent_id, 0), name COLLATE NOCASE);
   CREATE INDEX categories_parent ON categories(parent_id);
   `,
+  // 6: papers are listed by recency and counted per category
+  `
+  CREATE INDEX papers_category ON papers(category_id);
+  CREATE INDEX papers_updated ON papers(updated_at DESC, id);
+  `,
 ];

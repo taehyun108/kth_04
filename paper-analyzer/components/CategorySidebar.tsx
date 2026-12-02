@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import type { Category } from "@/lib/records";
+import type { Category, SidebarPaper } from "@/lib/records";
 import styles from "./CategorySidebar.module.css";
 
-export type SidebarPaper = { id: string; title: string; categoryId: number | null; relevant: boolean; pageCount: number; year: number | null };
 type Scope = "all" | "none" | number;
 type Props = { categories: Category[]; papers: SidebarPaper[] };
 
 const ID_IN_PATH = /^\/papers\/([0-9a-f]{24})/;
+const PAGE_SIZE = 60;
 
 /**
  * The left pane: the category tree (battery > cathode > NCM ...) and, under it, the papers in the chosen category,
@@ -39,7 +39,7 @@ export default function CategorySidebar({ categories, papers }: Props) {
   if (seenActive !== activeId) {
     setSeenActive(activeId);
     const mine = papers.find((p) => p.id === activeId);
-    if (mine && !inScope(mine, scope, categories)) setScope(mine.categoryId ?? "none");
+    if (mine && !inScope(mine, scope, scopeIds(categories, scope))) setScope(mine.categoryId ?? "none");
   }
 
   // Search after a short pause. Clearing the box is handled where it is typed, so nothing is set here synchronously.
@@ -65,14 +65,22 @@ export default function CategorySidebar({ categories, papers }: Props) {
   }, [q]);
 
   const hidden = useMemo(() => hiddenIds(categories, collapsed), [categories, collapsed]);
-  const listed = found ?? papers.filter((p) => inScope(p, scope, categories));
-  const uncategorised = papers.filter((p) => p.categoryId === null).length;
+  const withKids = useMemo(() => new Set(categories.map((c) => c.parentId)), [categories]);
+  const listed = useMemo(() => {
+    if (found) return found;
+    const ids = scopeIds(categories, scope);
+    return papers.filter((p) => inScope(p, scope, ids));
+  }, [found, papers, categories, scope]);
+  const uncategorised = useMemo(() => papers.filter((p) => p.categoryId === null).length, [papers]);
+  // Hundreds of papers are not all put on screen at once; the rest is one click away (or a search).
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const scopeName = scope === "all" ? "전체" : scope === "none" ? "미분류" : (categories.find((c) => c.id === scope)?.path ?? "전체");
 
   function pick(next: Scope) {
     setScope(next);
     setQ("");
     setFound(null);
+    setLimit(PAGE_SIZE);
   }
 
   function toggle(id: number) {
@@ -108,6 +116,7 @@ export default function CategorySidebar({ categories, papers }: Props) {
         <span className={styles.sr}>검색</span>
         <input type="search" value={q} onChange={(e) => {
             setQ(e.target.value);
+            setLimit(PAGE_SIZE);
             if (!e.target.value.trim()) setFound(null); // an empty box shows the category again
           }}
           placeholder="제목·키워드·메모·요약 검색" data-testid="sb-q" />
@@ -122,7 +131,7 @@ export default function CategorySidebar({ categories, papers }: Props) {
         </li>
         {categories.map((c) => {
           if (hidden.has(c.id)) return null;
-          const hasKids = categories.some((x) => x.parentId === c.id);
+          const hasKids = withKids.has(c.id);
           const open = !collapsed.has(c.id);
           const on = scope === c.id && !found;
           return (
@@ -211,7 +220,7 @@ export default function CategorySidebar({ categories, papers }: Props) {
         {found ? `검색 결과` : scopeName} · 논문 <span data-testid="sb-count">{listed.length}</span>편
       </h2>
       <ul className={styles.papers} data-testid="sb-papers">
-        {listed.map((p) => (
+        {listed.slice(0, limit).map((p) => (
           <li key={p.id}>
             <Link href={`/papers/${p.id}`} className={`${styles.paper} ${p.id === activeId ? styles.active : ""}`} aria-current={p.id === activeId ? "page" : undefined} data-testid={`sb-paper-${p.id}`}>
               <span className={styles.title}>{p.title}</span>
@@ -222,21 +231,33 @@ export default function CategorySidebar({ categories, papers }: Props) {
             </Link>
           </li>
         ))}
+        {listed.length > limit && (
+          <li>
+            <button type="button" className={styles.more} onClick={() => setLimit((n) => n + PAGE_SIZE)} data-testid="sb-more">
+              더 보기 ({listed.length - limit}편 남음)
+            </button>
+          </li>
+        )}
         {listed.length === 0 && <li className={styles.empty}>{found ? "찾은 논문이 없습니다." : "이 분류에는 아직 논문이 없습니다."}</li>}
       </ul>
     </nav>
   );
 }
 
-function inScope(p: SidebarPaper, scope: Scope, categories: Category[]): boolean {
+/** The chosen category and everything below it. The list is in tree order, so those are the nodes right after it that are deeper. */
+function scopeIds(categories: Category[], scope: Scope): Set<number> | null {
+  if (typeof scope !== "number") return null;
+  const start = categories.findIndex((c) => c.id === scope);
+  if (start < 0) return new Set();
+  const out = new Set([scope]);
+  for (let i = start + 1; i < categories.length && categories[i].depth > categories[start].depth; i++) out.add(categories[i].id);
+  return out;
+}
+
+function inScope(p: SidebarPaper, scope: Scope, ids: Set<number> | null): boolean {
   if (scope === "all") return true;
   if (scope === "none") return p.categoryId === null;
-  if (p.categoryId === null) return false;
-  // the chosen category or anything below it
-  for (let cur: number | null = p.categoryId; cur !== null; cur = categories.find((c) => c.id === cur)?.parentId ?? null) {
-    if (cur === scope) return true;
-  }
-  return false;
+  return p.categoryId !== null && !!ids?.has(p.categoryId);
 }
 
 /** Ids of categories that are hidden because an ancestor is collapsed. */

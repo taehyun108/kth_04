@@ -1,6 +1,8 @@
+import Database from "better-sqlite3";
+import path from "node:path";
 import { expect } from "@playwright/test";
 import { fixture, hasFixture } from "./fixtures";
-import { run, test } from "./helpers";
+import { DATA_DIR, run, test } from "./helpers";
 
 test.describe("three-pane workspace (mock model)", () => {
   test.setTimeout(150_000);
@@ -60,5 +62,43 @@ test.describe("three-pane workspace (mock model)", () => {
     expect(reader!.y).toBeLessThan(summary!.y);
     expect(Math.abs(reader!.x - summary!.x)).toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true); // no sideways scroll
+  });
+
+  test("the text is revalidated instead of downloaded again, and a long paper list is shown in pieces", async ({ page, request }) => {
+    const id = ((await (await request.get("/api/papers")).json()).papers as { id: string }[])[0].id;
+    const url = `/api/papers/${id}/pages?view=text`;
+    const first = await request.get(url);
+    const etag = first.headers()["etag"];
+    expect(etag).toBeTruthy();
+    expect(first.headers()["cache-control"]).toContain("no-cache");
+    const again = await request.get(url, { headers: { "If-None-Match": etag } });
+    expect(again.status()).toBe(304);
+    expect((await again.body()).length).toBe(0);
+    expect((await request.get(url, { headers: { "If-None-Match": '"other"' } })).status()).toBe(200);
+
+    // 70 more papers (database rows only), so the list is longer than one piece
+    const db = new Database(path.join(DATA_DIR, "app.db"));
+    try {
+      const ins = db.prepare("INSERT INTO papers (id, sha256, file_name, size_bytes, page_count, title, keywords, created_at, updated_at) VALUES (?, ?, ?, 1, 3, ?, '[]', 'x', ?)");
+      for (let i = 0; i < 70; i++) {
+        const hex = (0xabc000 + i).toString(16).padStart(24, "0");
+        ins.run(hex, hex, `bulk${i}.pdf`, `Bulk paper ${i}`, `2020-01-01T00:00:${String(i % 60).padStart(2, "0")}Z`);
+      }
+      await page.setViewportSize({ width: 1400, height: 800 });
+      await page.goto("/papers");
+      await page.waitForLoadState("networkidle");
+      await page.getByTestId("cat-all").click();
+      await expect(page.getByTestId("sb-count")).toHaveText("71");
+      await expect(page.getByTestId("sb-papers").locator("li a")).toHaveCount(60);
+      await page.getByTestId("sb-more").click();
+      await expect(page.getByTestId("sb-papers").locator("li a")).toHaveCount(71);
+      await expect(page.getByTestId("sb-more")).toHaveCount(0);
+      // a search shows its results from the start again
+      await page.getByTestId("sb-q").fill("Bulk paper 6");
+      await expect(page.getByTestId("sb-count")).toHaveText("11"); // 6, 60..69
+    } finally {
+      db.prepare("DELETE FROM papers WHERE file_name LIKE 'bulk%'").run();
+      db.close();
+    }
   });
 });

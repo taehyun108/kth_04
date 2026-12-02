@@ -121,6 +121,7 @@ export async function savePaper(pdf: Buffer, rawExtraction: unknown): Promise<Sa
   await mkdir(dir, { recursive: true });
   if (!duplicate) await writeAtomic(path.join(dir, "original.pdf"), pdf);
   await writeAtomic(path.join(dir, "pages.json"), JSON.stringify(extraction));
+  await writeAtomic(path.join(dir, "pages.light.json"), JSON.stringify({ pages: toLight(extraction.pages) }));
 
   const now = nowIso();
   const ocrPages = extraction.pages.filter((p) => p.source === "ocr").length;
@@ -161,24 +162,54 @@ export async function readPages(id: string): Promise<Extraction | null> {
   return parsed?.success ? parsed.data : null;
 }
 
-// The file was fully checked when it was saved. These lighter views skip the text positions (most of the file),
-// so validating them is cheap and the paper screen does not carry them.
-const summariesSchema = z.object({ pages: z.array(pageResultSchema.pick({ page: true, source: true, charCount: true, ocrConfidence: true })) });
-const textsSchema = z.object({ pages: z.array(pageResultSchema.pick({ page: true, text: true })) });
-export type PageSummary = z.infer<typeof summariesSchema>["pages"][number];
+// The page file holds the text positions of every word, which is most of its size. The paper screen only needs
+// the text and how each page was read, so a light copy of those is written next to it (and rebuilt when missing,
+// e.g. for papers saved by an earlier version).
+const lightSchema = z.object({ pages: z.array(pageResultSchema.pick({ page: true, source: true, charCount: true, ocrConfidence: true, text: true })) });
+export type PageSummary = Omit<z.infer<typeof lightSchema>["pages"][number], "text">;
+type LightPages = z.infer<typeof lightSchema>["pages"];
+
+const LIGHT_FILE = "pages.light.json";
+const lightPath = (id: string) => path.join(paperDir(id), LIGHT_FILE);
+
+const toLight = (pages: Extraction["pages"]): LightPages =>
+  pages.map((p) => ({ page: p.page, source: p.source, charCount: p.charCount, ocrConfidence: p.ocrConfidence, text: p.text }));
+
+async function readLight(id: string): Promise<LightPages | null> {
+  if (!isPaperId(id)) return null;
+  try {
+    const parsed = lightSchema.safeParse(JSON.parse(await readFile(lightPath(id), "utf8")));
+    if (parsed.success) return parsed.data.pages;
+  } catch {
+    /* missing or damaged: rebuilt below */
+  }
+  const full = await readPages(id);
+  if (!full) return null;
+  const pages = toLight(full.pages);
+  await writeAtomic(lightPath(id), JSON.stringify({ pages })).catch(() => undefined); // a read-only disk only costs speed
+  return pages;
+}
 
 /** How each page was read (text layer or OCR, confidence, length), without the text itself. */
 export async function readPageSummaries(id: string): Promise<PageSummary[] | null> {
-  const raw = await readPagesFile(id);
-  const parsed = raw === null ? null : summariesSchema.safeParse(raw);
-  return parsed?.success ? parsed.data.pages : null;
+  const pages = await readLight(id);
+  return pages?.map((p) => ({ page: p.page, source: p.source, charCount: p.charCount, ocrConfidence: p.ocrConfidence })) ?? null;
 }
 
 /** The text of every page, without positions. */
 export async function readPageTexts(id: string): Promise<{ page: number; text: string }[] | null> {
-  const raw = await readPagesFile(id);
-  const parsed = raw === null ? null : textsSchema.safeParse(raw);
-  return parsed?.success ? parsed.data.pages : null;
+  return (await readLight(id))?.map((p) => ({ page: p.page, text: p.text })) ?? null;
+}
+
+/** A tag that changes whenever the page text changes, for the browser to ask "still the same?" instead of downloading again. */
+export async function pageTextsEtag(id: string): Promise<string | null> {
+  if (!isPaperId(id)) return null;
+  try {
+    const st = await stat(path.join(paperDir(id), "pages.json"));
+    return `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"`;
+  } catch {
+    return null;
+  }
 }
 
 export function pdfPath(id: string): string {

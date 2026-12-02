@@ -4,8 +4,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { GOTO_PAGE_EVENT, type GotoPageDetail } from "@/lib/ui/events";
 import type { FigureRecord } from "@/lib/storage/figures";
 import type { PageSummary } from "@/lib/storage/papers";
-import FigureSection from "./FigureSection";
+import dynamic from "next/dynamic";
 import styles from "./ReaderPane.module.css";
+
+// Figure detection and cropping code is only needed once the figures tab is opened.
+const FigureSection = dynamic(() => import("./FigureSection"), { loading: () => <p className={styles.hint}>불러오는 중…</p> });
 
 type Tab = "text" | "pdf" | "figures";
 type Description = { figureId: string; text: string; model: string; stale: boolean };
@@ -33,7 +36,7 @@ export default function ReaderPane({ paperId, pageCount, pages, figures, descrip
 
   const fetchTexts = useCallback(async (): Promise<Map<number, string> | null> => {
     try {
-      const res = await fetch(`/api/papers/${paperId}/pages?view=text`, { cache: "no-store" });
+      const res = await fetch(`/api/papers/${paperId}/pages?view=text`); // revalidated with its ETag
       if (!res.ok) return null;
       const body = (await res.json()) as { pages: { page: number; text: string }[] };
       return new Map(body.pages.map((p) => [p.page, p.text]));
