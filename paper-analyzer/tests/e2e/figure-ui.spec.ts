@@ -11,6 +11,7 @@ test.describe("figure gallery and editor", () => {
     await page.getByTestId("open-paper").click();
     await expect(page).toHaveURL(new RegExp(`/papers/${id}$`));
     await page.waitForLoadState("networkidle");
+    await page.getByTestId("tab-figures").click();
     await expect(page.getByTestId("figure-count")).toHaveText("(8개)");
     const cards = page.locator('[data-testid^="figure-fig-"], [data-testid^="figure-tab-"]');
     await expect(cards).toHaveCount(8);
@@ -77,12 +78,13 @@ test.describe("figure gallery and editor", () => {
     const { id } = await run(page, fixture("hello.pdf"), {}, 60_000);
     await page.goto(`/papers/${id}`);
     await expect(page.getByTestId("paper-title")).toContainText("hello.pdf");
+    // the page text is not part of the page itself; it is fetched when the screen opens
+    expect(await (await request.get(`/papers/${id}`)).text()).not.toContain("Hello");
+    await expect(page.getByTestId("page-text-1")).toContainText("Hello");
+    await page.getByTestId("tab-figures").click();
     await expect(page.getByTestId("no-figures")).toBeVisible();
-    // the page text is not part of the page itself; it is fetched when a page is opened
-    expect(await (await request.get(`/papers/${id}`)).text()).not.toContain("(글자가 없습니다)");
-    await page.waitForLoadState("networkidle");
-    await page.getByTestId("page-text-1").locator("summary").click();
-    await expect(page.getByTestId("page-text-1").locator("pre")).toContainText("Hello");
+    await page.getByTestId("tab-pdf").click();
+    await expect(page.getByTestId("reader-pdf")).toHaveAttribute("src", `/api/papers/${id}/pdf`);
     expect((await request.get("/papers/ffffffffffffffffffffffff")).status()).toBe(404);
     expect((await request.get("/api/papers/not-an-id/pdf")).status()).toBe(404);
     expect((await request.get(`/api/papers/${id}/figures/..%2F..%2Fx/image`)).status()).toBe(404);

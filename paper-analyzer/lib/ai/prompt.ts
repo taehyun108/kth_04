@@ -2,7 +2,7 @@ import type { ChatMessage } from "./provider";
 import type { CleanPage } from "./sanitize";
 
 /** Bump when the prompt or the output format changes, so stored analyses say which version made them. */
-export const PROMPT_VERSION = "analysis-1";
+export const PROMPT_VERSION = "analysis-2";
 
 /** About 40-70k tokens. Longer papers lose their last pages (reported to the user). */
 export const MAX_PROMPT_CHARS = 150_000;
@@ -24,7 +24,7 @@ const SYSTEM = `당신은 학술 논문을 구조화해 한국어로 정리하�
    - future: 향후 연구. 논문 스스로 밝힌 한계와 향후 연구만. 당신의 제안을 섞지 않습니다.
 7. figures에는 그 항목의 설명과 직접 관련된 그림·표를 본문이 쓰는 표기 그대로 적습니다(예: "Figure 3", "Table 2", "图 1", "그림 2"). 없으면 빈 배열.
 8. meta.keywords_en은 이 논문의 연구 주제를 나타내는 영어 키워드 3~5개입니다(학술 DB 검색에 쓰이므로 일반적인 영어 표현으로).
-9. meta.category.choice는 [카테고리 후보] 중 가장 맞는 하나의 이름이고, 맞는 것이 없으면 null로 두고 proposal에 새 카테고리 이름(20자 이내, 한국어)을 제안합니다. 후보가 비어 있으면 proposal만 씁니다.
+9. meta.category.choice는 [카테고리 후보] 중 가장 맞는 하나를 후보에 적힌 경로 그대로(예: "배터리 › 양극재 › 삼원계") 고른 것입니다. 맞는 것이 없으면 null로 두고 proposal에 새 카테고리 경로를 큰 분류부터 ">"로 이어 제안합니다(예: "배터리 > 양극재 > 삼원계", 단계당 20자 이내, 한국어, 최대 3단계). 기존 분류 아래에 둘 수 있으면 그 경로를 앞부분에 씁니다. 후보가 비어 있으면 proposal만 씁니다.
 10. 출력은 JSON 객체 하나만 출력합니다. 설명, 코드 블록 표시, 생각 과정은 출력하지 않습니다.
 
 JSON 형식

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { listCategories } from "@/lib/records";
 import type { RelatedPaper } from "./future";
 
 const STOP = new Set(["and", "the", "for", "with", "based", "using", "via", "from", "into", "toward", "towards", "study", "analysis", "approach", "method", "methods", "model", "models"]);
@@ -30,6 +31,7 @@ export function relatedPapers(paperId: string, opts: { limit?: number; similarit
     )
     .all(paperId) as Row[];
 
+  const paths = new Map(listCategories().map((c) => [c.id, c.path]));
   const out: RelatedPaper[] = [];
   for (const r of rows) {
     const kws = JSON.parse(r.keywords) as string[];
@@ -44,7 +46,7 @@ export function relatedPapers(paperId: string, opts: { limit?: number; similarit
     out.push({
       paperId: r.id,
       title: r.title ?? r.file_name,
-      category: r.category_name,
+      category: r.category_id === null ? null : (paths.get(r.category_id) ?? r.category_name),
       sharedKeywords: kws.filter((k) => [...tokens([k])].some((t) => mine.has(t))),
       relevant: r.relevant === 1,
       score: Math.round(score * 1000) / 1000,

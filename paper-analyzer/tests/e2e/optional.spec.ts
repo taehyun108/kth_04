@@ -10,6 +10,7 @@ test.describe("optional features (mock model)", () => {
     const { id } = await run(page, fixture("2505.04722.pdf"), {}, 120_000);
     await page.goto(`/papers/${id}`);
     await page.waitForLoadState("networkidle");
+    await page.getByTestId("tab-figures").click();
     await expect(page.getByTestId("figure-fig-01")).toBeVisible();
     await expect(page.getByTestId("describe-fig-01")).toHaveCount(0); // off by default
 
@@ -27,17 +28,20 @@ test.describe("optional features (mock model)", () => {
       await request.put("/api/settings", { data: { visionModel: "mock-vision" } });
       await page.reload();
       await page.waitForLoadState("networkidle");
+      await page.getByTestId("tab-figures").click();
       await page.getByTestId("figure-fig-01").scrollIntoViewIfNeeded();
       await page.getByTestId("describe-fig-01").click();
       await expect(page.getByTestId("desc-fig-01")).toContainText("AI 해석");
       await expect(page.getByTestId("desc-fig-01")).toContainText("모의 그림 설명");
       await page.reload(); // stored
+      await page.getByTestId("tab-figures").click();
       await expect(page.getByTestId("desc-fig-01")).toContainText("모의 그림 설명");
 
       await request.patch(`/api/papers/${id}`, { data: { sensitive: true } });
       expect((await request.post(`/api/papers/${id}/figures/fig-01/describe`)).status()).toBe(403);
       expect((await request.get(url)).headers()["cache-control"]).toBe("no-store"); // sensitive papers are never cached
       await page.reload();
+      await page.getByTestId("tab-figures").click();
       await expect(page.getByTestId("describe-fig-01")).toHaveCount(0);
     } finally {
       await request.put("/api/settings", { data: { visionModel: "" } });

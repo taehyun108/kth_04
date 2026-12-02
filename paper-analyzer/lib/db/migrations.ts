@@ -116,4 +116,19 @@ export const MIGRATIONS: string[] = [
   `
   CREATE INDEX future_reports_paper ON future_reports(paper_id, id);
   `,
+  // 5: categories form a tree (battery > cathode > NCM). Rebuilt because names are now unique per parent, not globally.
+  // Runs with foreign keys off (see db/index.ts), otherwise dropping the old table would clear every paper's category.
+  `-- fk-off
+  CREATE TABLE categories_new (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    parent_id INTEGER REFERENCES categories(id) ON DELETE RESTRICT,
+    created_at TEXT NOT NULL
+  );
+  INSERT INTO categories_new (id, name, parent_id, created_at) SELECT id, name, NULL, created_at FROM categories;
+  DROP TABLE categories;
+  ALTER TABLE categories_new RENAME TO categories;
+  CREATE UNIQUE INDEX categories_sibling_name ON categories(COALESCE(parent_id, 0), name COLLATE NOCASE);
+  CREATE INDEX categories_parent ON categories(parent_id);
+  `,
 ];

@@ -23,7 +23,7 @@ export const modelOutputSchema = z.object({
     language: z.string().max(12).default("other"),
     keywords_en: z.array(z.string().min(1).max(60)).min(1).max(8),
     category: z
-      .object({ choice: z.string().max(60).nullable().default(null), proposal: z.string().max(60).nullable().default(null) })
+      .object({ choice: z.string().max(200).nullable().default(null), proposal: z.string().max(200).nullable().default(null) })
       .default({ choice: null, proposal: null }),
   }),
   sections: z.object({

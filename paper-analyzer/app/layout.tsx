@@ -12,8 +12,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko">
       <body>
         <nav className="topnav" aria-label="주요 메뉴">
+          <Link href="/papers" className="brand">
+            Paper Lens
+          </Link>
           <Link href="/">새 논문</Link>
-          <Link href="/papers">기록</Link>
+          <Link href="/papers">논문 작업 공간</Link>
+          <span className="spacer" />
+          <Link href="/settings">설정</Link>
         </nav>
         {children}
       </body>

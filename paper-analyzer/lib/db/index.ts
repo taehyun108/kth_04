@@ -15,10 +15,19 @@ function open(file: string): Db {
   db.pragma("foreign_keys = ON");
   const current = db.pragma("user_version", { simple: true }) as number;
   for (let i = current; i < MIGRATIONS.length; i++) {
-    db.transaction(() => {
-      db.exec(MIGRATIONS[i]);
-      db.pragma(`user_version = ${i + 1}`);
-    })();
+    // A migration that rebuilds a table other tables point to says so on its first line; foreign keys cannot be
+    // switched off inside a transaction, so it is done around it, and checked again before they come back on.
+    const fkOff = MIGRATIONS[i].startsWith("-- fk-off");
+    if (fkOff) db.pragma("foreign_keys = OFF");
+    try {
+      db.transaction(() => {
+        db.exec(MIGRATIONS[i]);
+        if (fkOff && (db.pragma("foreign_key_check") as unknown[]).length > 0) throw new Error(`migration ${i + 1} left rows that break a foreign key`);
+        db.pragma(`user_version = ${i + 1}`);
+      })();
+    } finally {
+      if (fkOff) db.pragma("foreign_keys = ON");
+    }
   }
   importLegacyMeta(db);
   return db;

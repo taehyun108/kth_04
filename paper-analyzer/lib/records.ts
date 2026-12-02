@@ -10,36 +10,134 @@ export class RecordError extends Error {
   }
 }
 
-export type Category = { id: number; name: string; count: number };
+export type Category = {
+  id: number;
+  /** This level's own name, e.g. "삼원계". */
+  name: string;
+  parentId: number | null;
+  /** The whole route, e.g. "배터리 › 양극재 › 삼원계". */
+  path: string;
+  /** 0 for a top-level category. */
+  depth: number;
+  /** Papers filed directly here. */
+  count: number;
+  /** Papers filed here or anywhere below. */
+  total: number;
+};
 
+export const CATEGORY_SEPARATOR = " › ";
+export const MAX_CATEGORY_DEPTH = 4; // levels, e.g. battery > cathode > NCM > single crystal
+
+type CatRow = { id: number; name: string; parent_id: number | null; count: number };
+
+/** Every category in tree order (parents before their children, siblings by name), with its route and counts. */
 export function listCategories(): Category[] {
-  return getDb()
-    .prepare("SELECT c.id, c.name, (SELECT COUNT(*) FROM papers p WHERE p.category_id = c.id) AS count FROM categories c ORDER BY c.name COLLATE NOCASE")
-    .all() as Category[];
+  const rows = getDb()
+    .prepare("SELECT c.id, c.name, c.parent_id, (SELECT COUNT(*) FROM papers p WHERE p.category_id = c.id) AS count FROM categories c")
+    .all() as CatRow[];
+  const kids = new Map<number | null, CatRow[]>();
+  for (const r of rows) kids.set(r.parent_id, [...(kids.get(r.parent_id) ?? []), r]);
+  for (const list of kids.values()) list.sort((x, y) => x.name.localeCompare(y.name, "ko"));
+  const out: Category[] = [];
+  const walk = (parent: number | null, depth: number, prefix: string): number => {
+    let sum = 0;
+    for (const r of kids.get(parent) ?? []) {
+      const path = prefix ? `${prefix}${CATEGORY_SEPARATOR}${r.name}` : r.name;
+      const at = out.push({ id: r.id, name: r.name, parentId: r.parent_id, path, depth, count: r.count, total: 0 }) - 1;
+      const below = walk(r.id, depth + 1, path);
+      out[at].total = r.count + below;
+      sum += r.count + below;
+    }
+    return sum;
+  };
+  walk(null, 0, "");
+  return out;
 }
 
 const cleanName = (name: string) => name.replace(/\s+/g, " ").trim();
 
-export function createCategory(name: string): Category {
-  const n = cleanName(name);
+/** "배터리 > 양극재 > 삼원계" (or with ›) into its levels. A slash is part of a name, not a separator. */
+export function splitCategoryPath(input: string): string[] {
+  return input.split(/[>›]/).map(cleanName).filter(Boolean);
+}
+
+function checkName(n: string) {
   if (n.length < 1 || n.length > 40) throw new RecordError("카테고리 이름은 1~40자로 입력해 주세요.");
-  const existing = getDb().prepare("SELECT id FROM categories WHERE name = ? COLLATE NOCASE").get(n) as { id: number } | undefined;
-  if (existing) return listCategories().find((c) => c.id === existing.id)!;
-  const id = Number(getDb().prepare("INSERT INTO categories (name, created_at) VALUES (?, ?)").run(n, nowIso()).lastInsertRowid);
-  return listCategories().find((c) => c.id === id)!;
+}
+
+const getCategory = (id: number) => listCategories().find((c) => c.id === id);
+
+function depthOf(id: number | null): number {
+  let d = 0;
+  for (let cur = id; cur !== null; d++) {
+    const row = getDb().prepare("SELECT parent_id FROM categories WHERE id = ?").get(cur) as { parent_id: number | null } | undefined;
+    if (!row) throw new RecordError("상위 카테고리를 찾지 못했습니다.", 404);
+    cur = row.parent_id;
+  }
+  return d; // number of levels above a new child
+}
+
+function findSibling(parentId: number | null, name: string, exceptId?: number): number | undefined {
+  const row = getDb()
+    .prepare("SELECT id FROM categories WHERE COALESCE(parent_id, 0) = COALESCE(?, 0) AND name = ? COLLATE NOCASE AND id <> ?")
+    .get(parentId, name, exceptId ?? -1) as { id: number } | undefined;
+  return row?.id;
+}
+
+/**
+ * Creates a category under `parentId` (a top-level one when null). The name may be a whole route
+ * ("배터리 > 양극재 > 삼원계"): missing levels are created, existing ones reused.
+ */
+export function createCategory(input: string, parentId: number | null = null): Category {
+  const parts = splitCategoryPath(input);
+  if (parts.length === 0) throw new RecordError("카테고리 이름을 입력해 주세요.");
+  parts.forEach(checkName);
+  if (depthOf(parentId) + parts.length > MAX_CATEGORY_DEPTH) throw new RecordError(`카테고리는 ${MAX_CATEGORY_DEPTH}단계까지 만들 수 있습니다.`);
+  let parent = parentId;
+  for (const part of parts) {
+    parent =
+      findSibling(parent, part) ??
+      Number(getDb().prepare("INSERT INTO categories (name, parent_id, created_at) VALUES (?, ?, ?)").run(part, parent, nowIso()).lastInsertRowid);
+  }
+  return getCategory(parent!)!;
 }
 
 export function renameCategory(id: number, name: string): Category {
   const n = cleanName(name);
-  if (n.length < 1 || n.length > 40) throw new RecordError("카테고리 이름은 1~40자로 입력해 주세요.");
-  const clash = getDb().prepare("SELECT id FROM categories WHERE name = ? COLLATE NOCASE AND id <> ?").get(n, id);
-  if (clash) throw new RecordError("같은 이름의 카테고리가 이미 있습니다.", 409);
-  if (getDb().prepare("UPDATE categories SET name = ? WHERE id = ?").run(n, id).changes === 0) throw new RecordError("카테고리를 찾지 못했습니다.", 404);
-  return listCategories().find((c) => c.id === id)!;
+  checkName(n);
+  const row = getDb().prepare("SELECT parent_id FROM categories WHERE id = ?").get(id) as { parent_id: number | null } | undefined;
+  if (!row) throw new RecordError("카테고리를 찾지 못했습니다.", 404);
+  if (findSibling(row.parent_id, n, id) !== undefined) throw new RecordError("같은 위치에 같은 이름의 카테고리가 이미 있습니다.", 409);
+  getDb().prepare("UPDATE categories SET name = ? WHERE id = ?").run(n, id);
+  return getCategory(id)!;
 }
 
-/** Papers in the deleted category become uncategorised (ON DELETE SET NULL). */
+/** The category and everything below it. */
+export function descendantIds(id: number): number[] {
+  return (
+    getDb()
+      .prepare("WITH RECURSIVE sub(id) AS (SELECT ? UNION ALL SELECT c.id FROM categories c JOIN sub ON c.parent_id = sub.id) SELECT id FROM sub")
+      .all(id) as { id: number }[]
+  ).map((r) => r.id);
+}
+
+/** Moves a category (with everything below it) under another one, or to the top level when `parentId` is null. */
+export function moveCategory(id: number, parentId: number | null): Category {
+  const me = getCategory(id);
+  if (!me) throw new RecordError("카테고리를 찾지 못했습니다.", 404);
+  if (parentId !== null && descendantIds(id).includes(parentId)) throw new RecordError("자기 자신이나 그 하위로는 옮길 수 없습니다.");
+  const height = Math.max(...listCategories().filter((c) => descendantIds(id).includes(c.id)).map((c) => c.depth - me.depth)) + 1;
+  if (depthOf(parentId) + height > MAX_CATEGORY_DEPTH) throw new RecordError(`카테고리는 ${MAX_CATEGORY_DEPTH}단계까지 만들 수 있습니다.`);
+  if (findSibling(parentId, me.name, id) !== undefined) throw new RecordError("옮길 위치에 같은 이름의 카테고리가 이미 있습니다.", 409);
+  getDb().prepare("UPDATE categories SET parent_id = ? WHERE id = ?").run(parentId, id);
+  return getCategory(id)!;
+}
+
+/** Papers in the deleted category become uncategorised. A category that still has sub-categories is not deleted. */
 export function deleteCategory(id: number): boolean {
+  if (getDb().prepare("SELECT 1 FROM categories WHERE parent_id = ?").get(id)) {
+    throw new RecordError("하위 카테고리가 있어 지울 수 없습니다. 하위 카테고리를 먼저 옮기거나 지워 주세요.", 409);
+  }
   return getDb().prepare("DELETE FROM categories WHERE id = ?").run(id).changes > 0;
 }
 
@@ -49,12 +147,19 @@ export function setPaperCategory(paperId: string, categoryId: number | null): vo
   getDb().prepare("UPDATE papers SET category_id = ?, updated_at = ? WHERE id = ?").run(categoryId, nowIso(), paperId);
 }
 
-/** Uses the category the model picked from the list, if the paper has none yet. Returns true when it set one. */
+/**
+ * Uses the category the model picked from the list (a route like "배터리 › 양극재"), if the paper has none yet.
+ * A bare name is accepted when exactly one category has it. Returns true when it set one.
+ */
 export function applyAnalysisCategory(paperId: string, choice: string | null): boolean {
   if (!choice) return false;
   const row = getDb().prepare("SELECT category_id FROM papers WHERE id = ?").get(paperId) as { category_id: number | null } | undefined;
   if (!row || row.category_id !== null) return false;
-  const cat = getDb().prepare("SELECT id FROM categories WHERE name = ? COLLATE NOCASE").get(cleanName(choice)) as { id: number } | undefined;
+  const want = splitCategoryPath(choice).join(CATEGORY_SEPARATOR).toLowerCase();
+  const all = listCategories();
+  const byPath = all.find((c) => c.path.toLowerCase() === want);
+  const byName = all.filter((c) => c.name.toLowerCase() === want);
+  const cat = byPath ?? (byName.length === 1 ? byName[0] : undefined);
   if (!cat) return false;
   setPaperCategory(paperId, cat.id);
   return true;
@@ -85,7 +190,7 @@ export function setSensitive(paperId: string, sensitive: boolean): void {
   }
 }
 
-export type RecordRow = ReturnType<typeof rowToMeta> & { categoryName: string | null; relevant: boolean; memo: string; analyzed: boolean };
+export type RecordRow = ReturnType<typeof rowToMeta> & { categoryName: string | null; categoryPath: string | null; relevant: boolean; memo: string; analyzed: boolean };
 
 export type RecordQuery = { q?: string; categoryId?: number | "none"; relevantOnly?: boolean };
 
@@ -107,8 +212,10 @@ export function listRecords(query: RecordQuery = {}): RecordRow[] {
   }
   if (query.categoryId === "none") where.push("p.category_id IS NULL");
   else if (typeof query.categoryId === "number") {
-    where.push("p.category_id = ?");
-    args.push(query.categoryId);
+    // A category includes the papers filed in any category below it.
+    const ids = descendantIds(query.categoryId);
+    where.push(`p.category_id IN (${ids.map(() => "?").join(",")})`);
+    args.push(...ids);
   }
   if (query.relevantOnly) where.push("n.relevant = 1");
 
@@ -119,6 +226,14 @@ export function listRecords(query: RecordQuery = {}): RecordRow[] {
        FROM papers p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN notes n ON n.paper_id = p.id
        ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY p.updated_at DESC, p.id`,
     )
-    .all(...args) as (Parameters<typeof rowToMeta>[0] & { category_name: string | null; relevant: number; memo: string; analyzed: number })[];
-  return rows.map((r) => ({ ...rowToMeta(r), categoryName: r.category_name, relevant: r.relevant === 1, memo: r.memo, analyzed: r.analyzed === 1 }));
+    .all(...args) as (Parameters<typeof rowToMeta>[0] & { category_id: number | null; category_name: string | null; relevant: number; memo: string; analyzed: number })[];
+  const paths = new Map(listCategories().map((c) => [c.id, c.path]));
+  return rows.map((r) => ({
+    ...rowToMeta(r),
+    categoryName: r.category_name,
+    categoryPath: r.category_id === null ? null : (paths.get(r.category_id) ?? r.category_name),
+    relevant: r.relevant === 1,
+    memo: r.memo,
+    analyzed: r.analyzed === 1,
+  }));
 }

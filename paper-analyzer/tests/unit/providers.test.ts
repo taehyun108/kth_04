@@ -23,7 +23,10 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   vi.unstubAllGlobals();
-  for (const v of VARS) (saved[v] === undefined ? delete process.env[v] : (process.env[v] = saved[v]));
+  for (const v of VARS) {
+    if (saved[v] === undefined) delete process.env[v];
+    else process.env[v] = saved[v];
+  }
   closeAllDbs();
   delete process.env.PAPER_DATA_DIR;
   await rm(dir, { recursive: true, force: true });
@@ -91,5 +94,18 @@ describe("OpenAI and Anthropic from the system environment", () => {
     process.env.OPENAI_API_KEY = "sk-x";
     process.env.OPENAI_MODEL = "m";
     expect(createEmbedder()).not.toBeNull();
+  });
+});
+
+describe("settings screen", () => {
+  it("leaves the provider to the environment unless one is chosen on purpose", () => {
+    process.env.AI_PROVIDER = "openai";
+    process.env.OPENAI_API_KEY = "sk-x";
+    process.env.OPENAI_MODEL = "m";
+    expect(aiConfig().provider).toBe("openai"); // nothing stored: the environment decides
+    setSetting("ai.provider", "anthropic");
+    expect(aiConfig().provider).toBe("anthropic");
+    setSetting("ai.provider", ""); // "follow the environment" clears it
+    expect(aiConfig().provider).toBe("openai");
   });
 });

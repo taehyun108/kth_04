@@ -7,6 +7,7 @@ import { PROVIDER_LABEL, type AiProviderId } from "@/lib/ai/providers";
 import type { StoredAnalysis } from "@/lib/ai/schema";
 import { SECTION_KEYS, SECTION_LABEL, type Verification } from "@/lib/ai/sections";
 import { resolveAll } from "@/lib/figures/resolve";
+import PageLink from "./PageLink";
 import { figureImageUrl } from "@/lib/figures/url";
 import type { FigureRecord } from "@/lib/storage/figures";
 import styles from "./AnalysisPanel.module.css";
@@ -133,7 +134,7 @@ export default function AnalysisPanel({ paperId, sensitive, initial, figures, ai
                     <ul>
                       {s.evidence.map((e, i) => (
                         <li key={i} className={e.verified ? undefined : styles.unverifiedQuote}>
-                          <strong>{e.page}쪽</strong>
+                          <PageLink page={e.page} quote={e.quote} />
                           {e.ocr && <span className={styles.tag}>OCR</span>} {e.verified ? "✓" : "✗ 본문에서 확인 안 됨"} “{e.quote}”
                         </li>
                       ))}

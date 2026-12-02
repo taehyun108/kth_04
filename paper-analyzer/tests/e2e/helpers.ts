@@ -13,7 +13,8 @@ export const test = base.extend<{ external: string[] }>({
     async ({ context }, use) => {
       const hits: string[] = [];
       await context.route(
-        (url) => !["localhost", "127.0.0.1", ""].includes(url.hostname),
+        // Only real network requests count; the browser's own PDF viewer uses chrome:// and chrome-extension:// addresses.
+        (url) => /^(https?|wss?):$/.test(url.protocol) && !["localhost", "127.0.0.1", ""].includes(url.hostname),
         (route) => {
           hits.push(route.request().url());
           void route.abort();

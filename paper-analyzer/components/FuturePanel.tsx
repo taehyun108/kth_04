@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FutureReport } from "@/lib/trends/future";
+import PageLink from "./PageLink";
 import styles from "./FuturePanel.module.css";
 import ui from "./ui.module.css";
 
@@ -97,7 +98,7 @@ export default function FuturePanel({ paperId, hasAnalysis, sensitive, keywords,
               <ul className={ui.muted}>
                 {r.stated.evidence.map((e, i) => (
                   <li key={i}>
-                    {e.page}쪽 {e.verified ? "✓" : "✗ 확인 안 됨"} “{e.quote}”
+                    <PageLink page={e.page} quote={e.quote} /> {e.verified ? "✓" : "✗ 확인 안 됨"} “{e.quote}”
                   </li>
                 ))}
               </ul>

@@ -1,7 +1,7 @@
 import { getDb, nowIso } from "@/lib/db";
 import { readPages } from "@/lib/storage/papers";
 import { getPaper } from "@/lib/storage/papers";
-import { applyAnalysisCategory } from "@/lib/records";
+import { applyAnalysisCategory, listCategories } from "@/lib/records";
 import { extractJson } from "./json";
 import { buildMessages, feedbackInvalid, feedbackQuotes, PROMPT_VERSION } from "./prompt";
 import { AiError, createProvider, type AiProvider, type ChatMessage } from "./provider";
@@ -116,7 +116,7 @@ export async function analyzePaper(paperId: string, opts: AnalyzeOptions = {}): 
           report: emptyReport(extraction.pages.reduce((n, p) => n + p.text.length, 0)),
         }
       : sanitizePages(extraction.pages);
-    const categories = (getDb().prepare("SELECT name FROM categories ORDER BY name").all() as { name: string }[]).map((c) => c.name);
+    const categories = listCategories().map((c) => c.path);
     const { messages: base, truncatedPages } = buildMessages({ pages: cleaned.pages, categories });
 
     const messages: ChatMessage[] = [...base];

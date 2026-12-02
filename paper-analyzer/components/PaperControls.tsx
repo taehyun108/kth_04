@@ -45,7 +45,9 @@ export default function PaperControls(props: Props) {
     const res = await fetch("/api/categories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: proposal }) });
     if (!res.ok) return setError((await res.json()).error ?? "만들지 못했습니다.");
     const { category } = (await res.json()) as { category: Category };
-    setCategories((c) => (c.some((x) => x.id === category.id) ? c : [...c, category]));
+    // the proposal may have created several levels: take the whole tree again
+    const list = await fetch("/api/categories", { cache: "no-store" });
+    if (list.ok) setCategories((await list.json()).categories);
     if (await patch({ categoryId: category.id })) {
       setCategoryId(category.id);
       setProposal(null);
@@ -55,15 +57,17 @@ export default function PaperControls(props: Props) {
   async function remove() {
     if (!confirm("이 논문과 분석 결과, 그림·표, 원본 PDF를 모두 지울까요? 되돌릴 수 없습니다.")) return;
     const res = await fetch(`/api/papers/${props.paperId}`, { method: "DELETE" });
-    if (res.ok) router.push("/papers");
-    else setError("지우지 못했습니다.");
+    if (res.ok) {
+      router.push("/papers");
+      router.refresh(); // the list on the left no longer has this paper
+    } else setError("지우지 못했습니다.");
   }
 
   return (
     <section className={ui.card} aria-label="분류와 메모" data-testid="paper-controls">
       <div className={ui.grid2}>
         <label className={ui.field}>
-          <span>카테고리</span>
+          <span>분류</span>
           <select
             className={ui.select}
             value={categoryId ?? ""}
@@ -78,13 +82,13 @@ export default function PaperControls(props: Props) {
             <option value="">미분류</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {c.path}
               </option>
             ))}
           </select>
         </label>
         <div className={ui.field}>
-          <span>AI가 제안한 새 카테고리</span>
+          <span>AI가 제안한 새 분류</span>
           {proposal && categoryId === null ? (
             <button type="button" className={`${ui.btn} ${ui.ghost}`} onClick={applyProposal} data-testid="apply-proposal">
               “{proposal}” 만들어서 적용
@@ -95,7 +99,7 @@ export default function PaperControls(props: Props) {
         </div>
       </div>
 
-      <label className={ui.row} style={{ marginTop: 10 }}>
+      <label className={ui.check} style={{ marginTop: 10 }}>
         <input
           type="checkbox"
           checked={relevant}
@@ -114,7 +118,7 @@ export default function PaperControls(props: Props) {
         <textarea className={ui.textarea} value={memo} onChange={(e) => setMemo(e.target.value)} onBlur={() => memo !== props.memo && patch({ memo })} data-testid="memo" />
       </label>
 
-      <label className={ui.row} style={{ marginTop: 10 }}>
+      <label className={ui.check} style={{ marginTop: 10 }}>
         <input
           type="checkbox"
           checked={sensitive}

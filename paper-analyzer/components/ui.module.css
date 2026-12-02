@@ -115,3 +115,16 @@
 .tableWrap {
   overflow-x: auto;
 }
+
+/* A checkbox with a label that may wrap: the box stays on the first line. */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.check input {
+  margin-top: 5px;
+  flex: none;
+}

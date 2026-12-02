@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import PageLink from "./PageLink";
 import styles from "./FloatingChat.module.css";
 
 type Evidence = { page: number; quote: string; verified: boolean; ocr: boolean };
@@ -114,7 +115,7 @@ export default function FloatingChat({ paperId, sensitive, hasText, aiConfigured
                         <ul>
                           {m.evidence.map((e, k) => (
                             <li key={k} className={e.verified ? undefined : styles.bad}>
-                              <strong>{e.page}쪽</strong>
+                              <PageLink page={e.page} quote={e.quote} />
                               {e.ocr ? " (OCR)" : ""} {e.verified ? "✓" : "✗ 본문에서 확인 안 됨"} “{e.quote}”
                             </li>
                           ))}

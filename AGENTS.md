@@ -8,6 +8,10 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 
 현재 상태: 0~7단계 구현 완료(실제 NVIDIA·OpenAlex 호출은 모의 서버로만 시험, 내 PC 확인 전). 7단계(그림 해석·임베딩)는 기본 꺼짐이다. 진행 기록은 `PLAN.md`. 앱 코드는 `paper-analyzer/`에 있다.
 
+## 화면 구조
+
+`/papers` 아래는 3분할이다. 왼쪽 `CategorySidebar`(분류 트리·논문 목록), 가운데 `ReaderPane`(본문), 오른쪽은 `PaperControls`·`AnalysisPanel`·`FuturePanel`. 클라이언트 컴포넌트에서 서버 전용 모듈(`lib/db`, `lib/settings`, `lib/records`의 함수)을 가져오지 않는다(타입만 가능).
+
 ## 저장소 주의
 
 - 예전에 이 저장소 기본 브랜치에 있던 여행 플래너(`index.html`, `PLANNING.md`)는 사용자 요청(2026-12-02)으로 삭제했다. 이력(Git)에는 남아 있어 되돌릴 수 있다.
