@@ -51,7 +51,7 @@ export class OpenAiCompatEmbedder implements Embedder {
 
 /** Null while no embedding model is chosen: the feature is off. */
 export function createEmbedder(cfg: AiConfig = aiConfig()): Embedder | null {
-  if (!cfg.embedModel) return null;
+  if (!cfg.embedModel || cfg.provider === "anthropic") return null; // Anthropic offers no embeddings endpoint
   if (cfg.provider === "mock") return new MockEmbedder(cfg.embedModel);
   if (!cfg.configured) return null;
   return new OpenAiCompatEmbedder(cfg.embedModel, cfg.provider === "local", cfg.baseURL, cfg.apiKey);

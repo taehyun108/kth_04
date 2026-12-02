@@ -17,13 +17,14 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 
 ## 기술 스택 (확정, 버전은 설치 시 고정)
 
-Next.js(TypeScript, App Router), React, pdfjs-dist, tesseract.js, better-sqlite3, openai SDK(NVIDIA 엔드포인트), docx, zod. Node 22 이상.
+Next.js(TypeScript, App Router), React, pdfjs-dist, tesseract.js, better-sqlite3, openai SDK(NVIDIA·OpenAI·Anthropic 호환 엔드포인트와 로컬 모델), docx, zod. Node 22 이상.
 `mupdf`는 AGPL이라 쓰지 않는다.
 
 ## 명령 (`paper-analyzer/`에서)
 
 ```bash
 npm install
+npm run doctor       # 이 PC 준비 상태와 키 유무 확인(값은 출력하지 않음)
 npm run dev          # 개발 서버
 npm run lint
 npm run typecheck
@@ -62,6 +63,10 @@ npm run fetch:papers # 시험용 논문 내려받기 + 해시 검증 (컨테이�
 | `paper-summarizer`, `paper-summary` | 분석 프롬프트와 출력 구조 참고 (앱 안에서 실행되는 것이 아니라 개발 중 참고용) |
 | `vercel-react-best-practices` | React·Next.js 코드 작성·검토 |
 | `agent-browser` | 브라우저 자동화. 별도 CLI(`agent-browser`) 설치가 필요하며 아직 없다 |
+
+## GitHub Copilot
+
+`.github/copilot-instructions.md`가 이 파일의 요약이다. 키는 시스템 환경변수 또는 `paper-analyzer/.env.local`에서만 읽는다. Copilot 클라우드 에이전트용 환경은 `.github/workflows/copilot-setup-steps.yml`이 준비하며, 그 에이전트가 키를 쓰게 하려면 저장소 Settings의 `copilot` 환경 시크릿에 넣어야 한다(시스템 환경변수는 전달되지 않는다).
 
 ## 완료 보고
 

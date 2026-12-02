@@ -1,0 +1,7 @@
+{
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "typescript.tsdk": "paper-analyzer/node_modules/typescript/lib",
+  "eslint.workingDirectories": [{ "directory": "paper-analyzer" }],
+  "files.exclude": { "**/.next": true },
+  "search.exclude": { "**/node_modules": true, "**/.next": true, "paper-analyzer/data": true, "paper-analyzer/.e2e-data": true, "paper-analyzer/public/vendor": true }
+}

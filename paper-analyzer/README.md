@@ -3,6 +3,21 @@
 논문 PDF를 올리면 초록·서론·실험방법·측정방법·결과·향후 연구를 한국어로 정리하는 개인용 웹 앱입니다.
 설계와 계획은 저장소 루트의 `DESIGN.md`, `PLAN.md`를 보세요.
 
+## 바로 시작 (pull 한 번으로)
+
+```bash
+git pull
+cd paper-analyzer
+npm install
+npm run doctor
+npm run dev
+```
+
+- OpenAI·Claude 키가 이미 **시스템 환경변수**(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`)에 있으면 `.env.local`은 필요 없습니다. 앱은 둘 다 읽고, 시스템 변수가 우선합니다. 변수를 새로 만들었다면 터미널(그리고 VS Code)을 다시 열어야 보입니다.
+- `npm run doctor`는 어떤 키가 있는지만 알려 줍니다(값은 출력하지 않음).
+- 사용할 AI와 모델은 http://localhost:3000/settings 에서 고릅니다.
+- GitHub Copilot은 `.github/copilot-instructions.md`와 루트의 `AGENTS.md`를 읽고 작업합니다.
+
 ## 준비
 
 - Node.js 22 이상 (`node -v`)

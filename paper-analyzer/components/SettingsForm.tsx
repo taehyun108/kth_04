@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PROVIDER_LABEL, type AiProviderId } from "@/lib/ai/providers";
 import type { Category } from "@/lib/records";
 import ui from "./ui.module.css";
 
@@ -87,18 +88,20 @@ export default function SettingsForm({ initial, status, categories: initialCateg
       <section className={ui.card}>
         <h2>AI</h2>
         <p data-testid="ai-status">
-          현재: {status.provider === "local" ? "내 컴퓨터의 모델" : status.provider === "mock" ? "모의 모델(시험용)" : "NVIDIA 무료 API"} · 모델 {status.model || "(미정)"} ·{" "}
-          {status.provider === "nvidia" ? (status.hasKey ? "API 키 있음" : "API 키 없음") : "키 불필요"}
+          현재: {PROVIDER_LABEL[status.provider as AiProviderId] ?? status.provider} · 모델 {status.model || "(미정)"} ·{" "}
+          {status.provider === "local" || status.provider === "mock" ? "키 불필요" : status.hasKey ? "API 키 있음" : "API 키 없음"}
         </p>
         {status.problem && <p className={ui.note}>{status.problem}</p>}
         <p className={ui.muted}>
-          API 키는 이 화면에서 입력하지 않습니다. 앱 폴더의 <code>.env.local</code> 파일에 <code>NVIDIA_API_KEY=...</code>로 넣고 서버를 다시 시작하세요.
+          API 키는 이 화면에서 입력하지 않습니다. 시스템 환경변수(<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>NVIDIA_API_KEY</code>) 또는 앱 폴더의 <code>.env.local</code>에 넣고 서버를 다시 시작하세요.
         </p>
         <div className={ui.grid2}>
           <label className={ui.field}>
             <span>사용할 AI</span>
             <select className={ui.select} value={provider} onChange={(e) => setProvider(e.target.value)} data-testid="provider">
               <option value="nvidia">NVIDIA 무료 API (클라우드)</option>
+              <option value="openai">OpenAI (클라우드, 유료)</option>
+              <option value="anthropic">Anthropic Claude (클라우드, 유료)</option>
               <option value="local">내 컴퓨터의 모델 (Ollama 등, 민감 자료도 가능)</option>
             </select>
           </label>

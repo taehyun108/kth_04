@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PROVIDER_LABEL, type AiProviderId } from "@/lib/ai/providers";
 import type { StoredAnalysis } from "@/lib/ai/schema";
 import { SECTION_KEYS, SECTION_LABEL, type Verification } from "@/lib/ai/sections";
 import { resolveAll } from "@/lib/figures/resolve";
@@ -84,8 +85,8 @@ export default function AnalysisPanel({ paperId, sensitive, initial, figures, ai
       )}
       {!a && !busy && ai.configured && !blocked && (
         <p className={styles.hint}>
-          사용할 AI: {ai.provider === "local" ? "내 컴퓨터의 모델" : ai.provider === "mock" ? "모의 모델(시험용)" : "NVIDIA 무료 API"} · {ai.model}
-          {ai.provider === "nvidia" && " · 논문 본문(이메일·저자 정보·참고문헌 제외)이 NVIDIA 서버로 전송되며 NVIDIA가 모델 개선에 쓸 수 있습니다."}
+          사용할 AI: {PROVIDER_LABEL[ai.provider as AiProviderId] ?? ai.provider} · {ai.model}
+          {ai.provider !== "local" && ai.provider !== "mock" && ` · 논문 본문(이메일·저자 정보·참고문헌 제외)이 ${PROVIDER_LABEL[ai.provider as AiProviderId]} 서버로 전송됩니다. 이용 약관에 따라 입력이 모델 개선에 쓰일 수 있으니 서비스별 설정을 확인하세요.`}
         </p>
       )}
       {busy && (

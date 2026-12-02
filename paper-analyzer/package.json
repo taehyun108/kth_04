@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "doctor": "node scripts/doctor.mjs",
     "compare:models": "vitest run --config vitest.live.config.mts",
     "test:e2e": "playwright test --trace off",
     "make:fixture": "node scripts/make-fixture.mjs",

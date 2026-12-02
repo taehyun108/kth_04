@@ -6,7 +6,7 @@ import { aiConfig } from "@/lib/settings";
 export async function GET() {
   const c = aiConfig();
   if (c.provider === "mock") return Response.json({ models: ["mock-1"] });
-  if (c.provider === "nvidia" && !c.apiKey) return Response.json({ error: c.problem }, { status: 409 });
+  if (c.provider !== "local" && !c.apiKey) return Response.json({ error: c.problem }, { status: 409 });
   try {
     const res = await egressFetch({ kind: "ai-chat" }, `${c.baseURL.replace(/\/$/, "")}/models`, { headers: { Authorization: `Bearer ${c.apiKey}`, Accept: "application/json" } });
     if (!res.ok) return Response.json({ error: `모델 목록을 가져오지 못했습니다 (HTTP ${res.status}).` }, { status: 502 });

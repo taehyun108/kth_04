@@ -27,10 +27,13 @@ export class OpenAiCompatProvider implements AiProvider {
 
     for (let attempt = 0; ; attempt++) {
       try {
-        const res = await client.chat.completions.create(
-          { model: req.model ?? this.model, messages: req.messages.map(toWire), temperature: req.temperature ?? 0.2, max_tokens: req.maxTokens ?? 8000 },
-          { signal: req.signal },
-        );
+        const limit = req.maxTokens ?? 8000;
+        // OpenAI's newer models reject max_tokens and any temperature but the default; the other endpoints accept the classic form.
+        const params =
+          this.id === "openai"
+            ? { max_completion_tokens: limit }
+            : { max_tokens: limit, temperature: req.temperature ?? 0.2 };
+        const res = await client.chat.completions.create({ model: req.model ?? this.model, messages: req.messages.map(toWire), ...params }, { signal: req.signal });
         const text = res.choices[0]?.message?.content ?? "";
         if (!text.trim()) throw new AiError("모델이 빈 응답을 돌려줬습니다.");
         return { text, usage: { promptTokens: res.usage?.prompt_tokens, completionTokens: res.usage?.completion_tokens } };
@@ -64,8 +67,8 @@ function findBlocked(err: unknown): EgressBlockedError | null {
 }
 
 function describe(err: unknown, status?: number): string {
-  if (status === 401 || status === 403) return "API 키가 거부되었습니다. 키 값과 발급 시 Public API Endpoints 포함 여부를 확인해 주세요.";
-  if (status === 404) return "모델 또는 주소를 찾지 못했습니다. 설정의 모델 ID와 NVIDIA_BASE_URL을 확인해 주세요.";
+  if (status === 401 || status === 403) return "API 키가 거부되었습니다. 키 값을 확인해 주세요. (NVIDIA는 발급 시 Public API Endpoints 포함 여부도 확인)";
+  if (status === 404) return "모델 또는 주소를 찾지 못했습니다. 설정의 모델 ID와 해당 서비스의 BASE_URL 환경변수를 확인해 주세요.";
   if (status === 429) return "요청 한도를 넘었습니다. 잠시 뒤 다시 시도해 주세요.";
   return err instanceof Error ? err.message : String(err);
 }

@@ -1,0 +1,29 @@
+# Prepares the environment of the GitHub Copilot coding agent (the cloud agent). It does nothing for
+# Copilot in your editor. API keys for the cloud agent are NOT read from this file: add them, if the agent
+# should use them, as secrets of the repository's "copilot" environment (Settings > Environments).
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  # The job must be named exactly this for Copilot to use it.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: paper-analyzer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: paper-analyzer/package-lock.json
+      - run: npm ci

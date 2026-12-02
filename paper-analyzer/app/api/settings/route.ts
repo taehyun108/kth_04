@@ -3,7 +3,7 @@ import { getSetting, setSetting } from "@/lib/settings";
 
 const MODEL_ID = /^[\w./:@+-]{1,120}$/;
 const bodySchema = z.object({
-  provider: z.enum(["nvidia", "local"]).optional(),
+  provider: z.enum(["nvidia", "openai", "anthropic", "local"]).optional(),
   model: z.string().regex(MODEL_ID).or(z.literal("")).optional(),
   visionModel: z.string().regex(MODEL_ID).or(z.literal("")).optional(),
   embedModel: z.string().regex(MODEL_ID).or(z.literal("")).optional(),
