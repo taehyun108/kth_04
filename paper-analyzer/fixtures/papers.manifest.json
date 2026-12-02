@@ -1,0 +1,59 @@
+{
+  "note": "Test papers for PLAN.md steps 1-3. PDFs are downloaded, not committed. Facts verified 2026-12-01.",
+  "papers": [
+    {
+      "id": "2505.04722",
+      "version": "v3",
+      "lang": "en",
+      "license": "CC BY 4.0",
+      "pages": 8,
+      "notes": "Fitts' List Revisited (IEEE RA-L). Two-column, 6 figures.",
+      "sha256": "dd53ef17c5eb1f6dcb92099988838116f475960fb33382332fa6df4c569c9baf"
+    },
+    {
+      "id": "2410.10125",
+      "version": "v2",
+      "lang": "en",
+      "license": "CC BY 4.0",
+      "pages": 28,
+      "notes": "Cardiac auscultation data augmentation. Many tables (table detection test).",
+      "sha256": "0973365f7590ff5f9cf26b3f2a738ed79c18ec073b330a6e99fad073a9efc487"
+    },
+    {
+      "id": "2406.19679",
+      "version": "v1",
+      "lang": "ko",
+      "license": "arXiv non-exclusive",
+      "pages": 11,
+      "notes": "Korean body text (page 1 has English title/abstract). Two-column, figures and a table.",
+      "sha256": "637bb76ef0b98415cbee5ddfa6a18f0fe12b7ad97f3fbab59e392158995c661c"
+    },
+    {
+      "id": "2311.14327",
+      "version": "v2",
+      "lang": "ko",
+      "license": "CC BY-NC-SA 4.0",
+      "pages": 15,
+      "notes": "Korean technical document, 14 figures.",
+      "sha256": "0be08f94cb7af66b41461c0eb50779b8bdef7a8c676a4356503b022ed8543735"
+    },
+    {
+      "id": "2611.27506",
+      "version": "v1",
+      "lang": "en+zh",
+      "license": "arXiv non-exclusive",
+      "pages": 20,
+      "notes": "English pages 1-12, Chinese pages 13-20 (non-embedded CJK fonts: poppler cannot extract, pdf.js can).",
+      "sha256": "ea46281f56a1a9dc5291a3f38149d0ec7ce4a65e74e382c76187f920ddc937ee"
+    },
+    {
+      "id": "2611.13607",
+      "version": "v2",
+      "lang": "en+zh",
+      "license": "arXiv non-exclusive",
+      "pages": 39,
+      "notes": "English pages 1-24, Chinese pages 25-39. 2 figures, 7 tables.",
+      "sha256": "698caa01cb2b9c5e384e9422be16c276f96d649f9128237be91f523b582e9846"
+    }
+  ]
+}

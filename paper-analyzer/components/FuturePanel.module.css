@@ -1,0 +1,51 @@
+.label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.fromPaper {
+  background: color-mix(in srgb, #2e9e4f 24%, var(--bg));
+}
+
+.fromData {
+  background: color-mix(in srgb, var(--accent) 24%, var(--bg));
+}
+
+.fromAi {
+  background: color-mix(in srgb, #8e44ad 24%, var(--bg));
+}
+
+.bars {
+  display: grid;
+  gap: 3px;
+  max-width: 460px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 3rem 1fr 4.5rem;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.bar {
+  display: block;
+  height: 12px;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.count {
+  text-align: right;
+  color: var(--muted);
+}
+
+.year {
+  color: var(--muted);
+}

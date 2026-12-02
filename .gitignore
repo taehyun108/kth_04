@@ -1,0 +1,19 @@
+# secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# app data (DB, original PDFs, cropped figures)
+paper-analyzer/data/
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# misc
+.DS_Store
+*.log
